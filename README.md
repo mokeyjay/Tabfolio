@@ -11,7 +11,7 @@
 </div>
 
 <p align="center">
-  <img src="docs/images/1.jpg" width="880" alt="签页集的毛玻璃主题">
+  <img src="docs/images/1.png" width="880" alt="签页集的毛玻璃主题">
 </p>
 
 签页集是一个 Chrome / Edge 新标签页扩展。它直接读取浏览器里已有的书签，在新标签页上按目录展示。不用导入，也不用注册账号。
@@ -24,16 +24,16 @@
 
 <table>
   <tr>
-    <td width="50%" valign="top"><img src="docs/images/1.jpg" alt="毛玻璃主题"><br><b>毛玻璃</b>：左边目录树，中间书签，右边是最常访问和最近添加。半透明面板下透出壁纸。</td>
-    <td width="50%" valign="top"><img src="docs/images/2.jpg" alt="亚克力主题"><br><b>亚克力</b>：Windows 11 风格的亚克力材质，半透明，带主色色调和细微噪点。</td>
+    <td width="50%" valign="top"><img src="docs/images/1.png" alt="毛玻璃主题"><br><b>毛玻璃</b>：左边目录树，中间书签，右边是最常访问和最近添加。半透明面板下透出壁纸。</td>
+    <td width="50%" valign="top"><img src="docs/images/2.png" alt="亚克力主题"><br><b>亚克力</b>：Windows 11 风格的亚克力材质，半透明，带主色色调和细微噪点。</td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><img src="docs/images/3.jpg" alt="纸感主题"><br><b>纸感</b>：书签放在一张不透明的纸面上，用底色深浅区分层次。</td>
-    <td width="50%" valign="top"><img src="docs/images/4.jpg" alt="留白主题"><br><b>留白</b>：时钟、搜索框和书签排在页面正中的一栏里，没有面板，也没有卡片。</td>
+    <td width="50%" valign="top"><img src="docs/images/3.png" alt="纸感主题"><br><b>纸感</b>：书签放在一张不透明的纸面上，用底色深浅区分层次。</td>
+    <td width="50%" valign="top"><img src="docs/images/4.png" alt="留白主题"><br><b>留白</b>：时钟、搜索框和书签排在页面正中的一栏里，没有面板，也没有卡片。</td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><img src="docs/images/5.jpg" alt="列栏主题"><br><b>列栏</b>：和访达的分栏视图一样逐级点进去，适合层级很深的收藏。</td>
-    <td width="50%" valign="top"><img src="docs/images/6.jpg" alt="分栏主题"><br><b>分栏</b>：多个目录并排成几栏，一屏能看到许多目录的内容。</td>
+    <td width="50%" valign="top"><img src="docs/images/5.png" alt="列栏主题"><br><b>列栏</b>：和访达的分栏视图一样逐级点进去，适合层级很深的收藏。</td>
+    <td width="50%" valign="top"><img src="docs/images/6.png" alt="分栏主题"><br><b>分栏</b>：多个目录并排成几栏，一屏能看到许多目录的内容。</td>
   </tr>
 </table>
 
@@ -66,7 +66,7 @@
 - 支持模糊、压暗，以及覆盖、适应、拉伸、平铺四种填充方式
 
 <p align="center">
-  <img src="docs/images/8.jpg" width="880" alt="背景设置">
+  <img src="docs/images/8.png" width="880" alt="背景设置">
 </p>
 
 ### ✨ 外观
@@ -78,7 +78,7 @@
 - 支持自定义 CSS，界面元素都有固定的类名
 
 <p align="center">
-  <img src="docs/images/7.jpg" width="880" alt="主题设置">
+  <img src="docs/images/7.png" width="880" alt="主题设置">
 </p>
 
 ### 🔒 同步与隐私
@@ -96,8 +96,11 @@
 支持简体中文和英文，默认跟随浏览器，也可以在设置里切换。
 
 ## 安装
+[![在 Chrome 应用商店安装签页集](docs/images/chrome-web-store-badge.png)][chrome-web-store]
 
-需要 Chrome 或 Edge 114 及以上版本。
+[chrome-web-store]: https://chromewebstore.google.com/detail/%E7%AD%BE%E9%A1%B5%E9%9B%86/behmbkgncjkkeiffgccbhfgebgabnlcd
+
+### 手动安装
 
 1. 在 [Releases](../../releases) 下载最新的 `tabfolio-x.x.x.zip` 并解压
 2. 打开 `chrome://extensions`（Edge 是 `edge://extensions`），开启「开发者模式」
@@ -114,7 +117,7 @@ npm install
 npm run dev
 ```
 
-然后访问 http://localhost:5173/newtab.html。普通网页里没有 `chrome.*` API，页面会改用内置的示例书签和 `localStorage`，不装扩展也能调试界面。
+然后访问 http://localhost:5173/newtab.html 。普通网页里没有 `chrome.*` API，页面会改用内置的示例书签和 `localStorage`，不装扩展也能调试界面。
 
 | 命令 | 说明 |
 | --- | --- |

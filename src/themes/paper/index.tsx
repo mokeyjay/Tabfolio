@@ -1,5 +1,6 @@
 import type { ThemeDefinition, ThemeOptionValue } from '../types'
 import { THEME_BACKGROUNDS } from '../backgrounds'
+import { DEFAULT_FOLDER_SETTING } from '../../state/settingsSchema'
 import { PaperLayout } from './PaperLayout'
 import './paper.css'
 
@@ -74,7 +75,7 @@ export const paperTheme: ThemeDefinition = {
     accent: '#12b886',
     layout: { cardWidth: 268, cardHeight: 68, maxContentWidth: 1180, contentTopPercent: 0 },
     display: { showDomain: true, showFolderPath: true, tintCards: true, tintStrength: 16 },
-    folder: { mode: 'expanded', expandAll: false, rows: 2, child: null },
+    folder: DEFAULT_FOLDER_SETTING,
   },
   vars(options: Record<string, ThemeOptionValue>) {
     const tone = TONES[String(options.tone)] ?? TONES.warm

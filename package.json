@@ -1,7 +1,7 @@
 {
   "name": "tabfolio",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "type": "module",
   "description": "将浏览器书签以多种方式展示在新标签页的 Chrome/Edge 扩展",
   "license": "MIT",

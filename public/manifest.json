@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
-  "default_locale": "zh_CN",
+  "default_locale": "en",
   "name": "__MSG_extensionName__",
   "short_name": "__MSG_extensionShortName__",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "__MSG_extensionDescription__",
   "minimum_chrome_version": "114",
   "chrome_url_overrides": {
@@ -29,6 +29,6 @@
     "128": "icons/icon128.png"
   },
   "action": {
-    "default_title": "__MSG_extensionName__"
+    "default_title": "__MSG_extensionActionTitle__"
   }
 }

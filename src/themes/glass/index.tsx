@@ -1,5 +1,6 @@
 import type { ThemeDefinition, ThemeOptionValue } from '../types'
 import { THEME_BACKGROUNDS } from '../backgrounds'
+import { DEFAULT_FOLDER_SETTING } from '../../state/settingsSchema'
 import { Sidebar } from '../../components/Sidebar'
 import { ContentArea } from '../../components/ContentArea'
 import { RightPanel } from '../../components/RightPanel'
@@ -50,7 +51,7 @@ export const glassTheme: ThemeDefinition = {
     accent: '#0071e3',
     layout: { cardWidth: 256, cardHeight: 64, maxContentWidth: 1280, contentTopPercent: 0 },
     display: { showDomain: true, showFolderPath: false, tintCards: false, tintStrength: 18 },
-    folder: { mode: 'hidden', expandAll: false, rows: 2, child: null },
+    folder: DEFAULT_FOLDER_SETTING,
   },
   vars(options: Record<string, ThemeOptionValue>) {
     // 透明度 -> 不透明度，CSS 里直接当 alpha 用

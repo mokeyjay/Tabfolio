@@ -11,7 +11,7 @@
 </div>
 
 <p align="center">
-  <img src="docs/images/1.jpg" width="880" alt="Tabfolio with the Frosted glass theme">
+  <img src="docs/images/1.png" width="880" alt="Tabfolio with the Frosted glass theme">
 </p>
 
 Tabfolio is a new tab extension for Chrome and Edge. It reads the bookmarks already in your browser and lays them out by folder on the new tab page. There is nothing to import and no account to create.
@@ -26,16 +26,16 @@ Each theme has its own page layout, not just a different color scheme.
 
 <table>
   <tr>
-    <td width="50%" valign="top"><img src="docs/images/1.jpg" alt="Frosted glass theme"><br><b>Frosted glass</b>: folder tree on the left, bookmarks in the middle, Most visited and Recently added on the right, on translucent panels over your wallpaper.</td>
-    <td width="50%" valign="top"><img src="docs/images/2.jpg" alt="Acrylic theme"><br><b>Acrylic</b>: the Windows 11 acrylic material, translucent with an accent tint and fine grain.</td>
+    <td width="50%" valign="top"><img src="docs/images/1.png" alt="Frosted glass theme"><br><b>Frosted glass</b>: folder tree on the left, bookmarks in the middle, Most visited and Recently added on the right, on translucent panels over your wallpaper.</td>
+    <td width="50%" valign="top"><img src="docs/images/2.png" alt="Acrylic theme"><br><b>Acrylic</b>: the Windows 11 acrylic material, translucent with an accent tint and fine grain.</td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><img src="docs/images/3.jpg" alt="Paper theme"><br><b>Paper</b>: bookmarks sit on an opaque sheet, with layers told apart by shades of the background.</td>
-    <td width="50%" valign="top"><img src="docs/images/4.jpg" alt="Whitespace theme"><br><b>Whitespace</b>: a clock, a search box and your bookmarks in one centered column, with no panels or cards.</td>
+    <td width="50%" valign="top"><img src="docs/images/3.png" alt="Paper theme"><br><b>Paper</b>: bookmarks sit on an opaque sheet, with layers told apart by shades of the background.</td>
+    <td width="50%" valign="top"><img src="docs/images/4.png" alt="Whitespace theme"><br><b>Whitespace</b>: a clock, a search box and your bookmarks in one centered column, with no panels or cards.</td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><img src="docs/images/5.jpg" alt="Columns theme"><br><b>Columns</b>: click down through folders as in Finder's column view. Good for deeply nested collections.</td>
-    <td width="50%" valign="top"><img src="docs/images/6.jpg" alt="Columnar theme"><br><b>Columnar</b>: several folders side by side in columns, so one screen shows the contents of many folders.</td>
+    <td width="50%" valign="top"><img src="docs/images/5.png" alt="Columns theme"><br><b>Columns</b>: click down through folders as in Finder's column view. Good for deeply nested collections.</td>
+    <td width="50%" valign="top"><img src="docs/images/6.png" alt="Columnar theme"><br><b>Columnar</b>: several folders side by side in columns, so one screen shows the contents of many folders.</td>
   </tr>
 </table>
 
@@ -68,7 +68,7 @@ Subfolders can be hidden, shown as usual, pinned to the top, or expanded in plac
 - Blur, dimming, and cover, contain, stretch or tile fitting
 
 <p align="center">
-  <img src="docs/images/8.jpg" width="880" alt="Background settings">
+  <img src="docs/images/8.png" width="880" alt="Background settings">
 </p>
 
 ### ✨ Appearance
@@ -80,7 +80,7 @@ Subfolders can be hidden, shown as usual, pinned to the top, or expanded in plac
 - Custom CSS, with stable class names on interface elements
 
 <p align="center">
-  <img src="docs/images/7.jpg" width="880" alt="Theme settings">
+  <img src="docs/images/7.png" width="880" alt="Theme settings">
 </p>
 
 ### 🔒 Sync and privacy
@@ -101,6 +101,14 @@ English and Simplified Chinese. The interface follows your browser language by d
 
 Requires Chrome or Edge 114 or later.
 
+We recommend installing from the Chrome Web Store.
+
+[![Install Tabfolio from the Chrome Web Store](docs/images/chrome-web-store-badge.png)][chrome-web-store]
+
+[chrome-web-store]: https://chromewebstore.google.com/detail/%E7%AD%BE%E9%A1%B5%E9%9B%86/behmbkgncjkkeiffgccbhfgebgabnlcd
+
+### Manual installation
+
 1. Download the latest `tabfolio-x.x.x.zip` from [Releases](../../releases) and unzip it
 2. Open `chrome://extensions` (`edge://extensions` in Edge) and turn on Developer mode
 3. Click "Load unpacked" and select the unzipped folder
@@ -116,7 +124,7 @@ npm install
 npm run dev
 ```
 
-Then open http://localhost:5173/newtab.html. A regular web page has no `chrome.*` API, so the page switches to built-in sample bookmarks and `localStorage`. You can work on the interface without installing the extension.
+Then open http://localhost:5173/newtab.html . A regular web page has no `chrome.*` API, so the page switches to built-in sample bookmarks and `localStorage`. You can work on the interface without installing the extension.
 
 | Command | Description |
 | --- | --- |

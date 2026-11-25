@@ -22,9 +22,8 @@ export interface BookmarkNode {
 /**
  * 目录在书签区域里的展示方案。
  *
- * `hidden` 是默认值：书签区只放书签，目录另有导航。其余三种是让目录也进入书签区的
- * 不同方式 —— `default` 当作列表里的普通一项，`pinned` 挑出来放在最顶端，
- * `expanded` 就地展开成一个区块。
+ * `expanded` 是默认值，就地展开成一个区块。`hidden` 只在书签区展示书签，
+ * `default` 将目录当作列表里的普通一项，`pinned` 将目录放在最顶端。
  */
 export type FolderMode = 'hidden' | 'default' | 'pinned' | 'expanded'
 

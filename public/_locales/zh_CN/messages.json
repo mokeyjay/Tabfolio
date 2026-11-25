@@ -7,5 +7,8 @@
   },
   "extensionDescription": {
     "message": "把浏览器书签摆成你喜欢的新标签页，支持六套主题、目录布局、快速搜索和个性化壁纸。"
+  },
+  "extensionActionTitle": {
+    "message": "打开签页集新标签页"
   }
 }

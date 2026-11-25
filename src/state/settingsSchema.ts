@@ -38,7 +38,7 @@ export const PRESET_WALLPAPERS: Wallpaper[] = [
 ]
 
 export const DEFAULT_FOLDER_SETTING: FolderDisplaySetting = {
-  mode: 'hidden',
+  mode: 'expanded',
   expandAll: false,
   rows: 2,
   child: null,

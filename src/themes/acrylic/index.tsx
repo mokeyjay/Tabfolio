@@ -1,5 +1,6 @@
 import type { ThemeDefinition, ThemeOptionValue } from '../types'
 import { THEME_BACKGROUNDS } from '../backgrounds'
+import { DEFAULT_FOLDER_SETTING } from '../../state/settingsSchema'
 import { AcrylicLayout } from './AcrylicLayout'
 import './acrylic.css'
 
@@ -65,7 +66,7 @@ export const acrylicTheme: ThemeDefinition = {
     accent: '#0067c0',
     layout: { cardWidth: 240, cardHeight: 60, maxContentWidth: 1320, contentTopPercent: 0 },
     display: { showDomain: true, showFolderPath: false, tintCards: false, tintStrength: 18 },
-    folder: { mode: 'hidden', expandAll: false, rows: 2, child: null },
+    folder: DEFAULT_FOLDER_SETTING,
   },
   vars(options: Record<string, ThemeOptionValue>) {
     const number = (value: unknown, fallback: number) => Number(value ?? fallback)
