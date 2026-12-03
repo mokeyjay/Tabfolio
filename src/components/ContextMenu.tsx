@@ -1,20 +1,21 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useApp } from '../app/AppContext'
-import { collectBookmarks } from '../platform/bookmarks'
+import { canDeleteNode, canEditNode, collectBookmarks } from '../platform/bookmarks'
 import { openAll } from '../platform/tabs'
 import { updateSettings } from '../state/settingsStore'
-import { removeBookmark } from '../state/bookmarksStore'
+import { useDeleteBookmark } from '../hooks/useDeleteBookmark'
 import { splitLeadingEmoji } from '../utils/emoji'
 import { useDismiss } from '../hooks/useDismiss'
-import { IconEdit, IconExternal, IconPinOutline, IconTrash, IconUnpin } from './icons'
+import { IconAdd, IconCopy, IconEdit, IconExternal, IconFolderAdd, IconLink, IconPinOutline, IconTrash, IconUnpin } from './icons'
 import { useMessages } from '../i18n'
 
 export function ContextMenu() {
-  const { menu, closeMenu, settings, open, setEditNode, askConfirm, showToast } = useApp()
+  const { menu, closeMenu, settings, open, setEditNode, setNewBookmarkParent, setNewFolderParent, askConfirm, showToast } = useApp()
   const t = useMessages()
+  const deleteBookmark = useDeleteBookmark()
   const ref = useRef<HTMLDivElement>(null)
   const [pos, setPos] = useState({ x: menu!.x, y: menu!.y })
-  const { closing, dismiss } = useDismiss(closeMenu)
+  const { closing, dismiss } = useDismiss(closeMenu, { resetKey: menu })
 
   // 贴着视口边缘弹出时把菜单收回来
   useLayoutEffect(() => {
@@ -27,11 +28,17 @@ export function ContextMenu() {
   }, [menu])
 
   useEffect(() => {
-    document.addEventListener('mousedown', dismiss)
+    const onMouseDown = (event: MouseEvent) => {
+      // 右键要等 contextmenu 再处理，书签上的 openMenu 会接管并阻止事件冒泡。
+      if (event.button !== 2) dismiss()
+    }
+    document.addEventListener('mousedown', onMouseDown)
+    document.addEventListener('contextmenu', dismiss)
     window.addEventListener('scroll', dismiss, true)
     window.addEventListener('resize', dismiss)
     return () => {
-      document.removeEventListener('mousedown', dismiss)
+      document.removeEventListener('mousedown', onMouseDown)
+      document.removeEventListener('contextmenu', dismiss)
       window.removeEventListener('scroll', dismiss, true)
       window.removeEventListener('resize', dismiss)
     }
@@ -46,6 +53,15 @@ export function ContextMenu() {
   const run = (fn: () => void) => () => {
     dismiss()
     fn()
+  }
+
+  const copy = async (text: string, success: string) => {
+    try {
+      await navigator.clipboard.writeText(text)
+      showToast(success)
+    } catch {
+      showToast(t.menu.copyFailed)
+    }
   }
 
   const openAllIn = () => {
@@ -67,6 +83,7 @@ export function ContextMenu() {
       title: t.menu.openAllTitle,
       message: t.menu.openAllMessage(label, urls.length, threshold),
       confirmLabel: t.menu.openAllConfirm(urls.length),
+      confirmIcon: IconExternal,
       danger: true,
       onConfirm: () => openAll(urls),
     })
@@ -78,7 +95,10 @@ export function ContextMenu() {
       className={`bnt-menu bnt-glass${closing ? ' is-closing' : ''}`}
       style={{ left: pos.x, top: pos.y }}
       onMouseDown={(e) => e.stopPropagation()}
-      onContextMenu={(e) => e.preventDefault()}
+      onContextMenu={(e) => {
+        e.preventDefault()
+        e.stopPropagation()
+      }}
     >
       {!isFolder && (
         <>
@@ -96,11 +116,36 @@ export function ContextMenu() {
             <span className="bnt-menu-shortcut">{t.menu.newTabShortcut}</span>
           </button>
           <div className="bnt-menu-sep" />
+          <button
+            type="button"
+            className="bnt-menu-item"
+            onClick={run(() => { void copy(node.title, t.menu.titleCopied) })}
+          >
+            <IconCopy size={16} />
+            {t.menu.copyTitle}
+          </button>
+          <button
+            type="button"
+            className="bnt-menu-item"
+            onClick={run(() => { void copy(node.url!, t.menu.linkCopied) })}
+          >
+            <IconLink size={16} />
+            {t.menu.copyLink}
+          </button>
+          <div className="bnt-menu-sep" />
         </>
       )}
 
       {isFolder && (
         <>
+          <button type="button" className="bnt-menu-item" onClick={run(() => setNewBookmarkParent(node))}>
+            <IconAdd size={16} />
+            {t.bookmark.create}
+          </button>
+          <button type="button" className="bnt-menu-item" onClick={run(() => setNewFolderParent(node))}>
+            <IconFolderAdd size={16} />
+            {t.folder.create}
+          </button>
           <button type="button" className="bnt-menu-item" onClick={run(openAllIn)}>
             <IconExternal size={16} />
             {t.menu.openAll}
@@ -123,36 +168,29 @@ export function ContextMenu() {
             {isPinnedFolder ? t.menu.unpin : t.menu.pin}
             <span className="bnt-menu-shortcut">{t.menu.pinHint}</span>
           </button>
-          <div className="bnt-menu-sep" />
+          {canEditNode(node) && <div className="bnt-menu-sep" />}
         </>
       )}
 
-      <button type="button" className="bnt-menu-item" onClick={run(() => setEditNode(node))}>
-        <IconEdit size={16} />
-        {t.menu.edit}
-      </button>
-      <div className="bnt-menu-sep" />
-      <button
-        type="button"
-        className="bnt-menu-item is-danger"
-        onClick={run(() =>
-          askConfirm({
-            title: isFolder ? t.menu.deleteFolderTitle : t.menu.deleteBookmarkTitle,
-            message: isFolder
-              ? t.menu.deleteFolderMessage(label, node.count)
-              : t.menu.deleteBookmarkMessage(node.title),
-            confirmLabel: t.menu.delete,
-            danger: true,
-            onConfirm: async () => {
-              await removeBookmark(node)
-              showToast(t.menu.deleted)
-            },
-          }),
-        )}
-      >
-        <IconTrash size={16} />
-        {t.menu.delete}
-      </button>
+      {canEditNode(node) && (
+        <button type="button" className="bnt-menu-item" onClick={run(() => setEditNode(node))}>
+          <IconEdit size={16} />
+          {t.menu.edit}
+        </button>
+      )}
+      {canDeleteNode(node) && (
+        <>
+          <div className="bnt-menu-sep" />
+          <button
+            type="button"
+            className="bnt-menu-item is-danger"
+            onClick={run(() => deleteBookmark(node))}
+          >
+            <IconTrash size={16} />
+            {t.menu.delete}
+          </button>
+        </>
+      )}
     </div>
   )
 }

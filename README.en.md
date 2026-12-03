@@ -43,6 +43,7 @@ When you switch themes, Tabfolio lists the colors, corner radius, card size and 
 
 ### 📚 Manage your browser bookmarks
 
+- Choose “New bookmark” to enter a name, URL and folder, or create one from a folder’s context menu
 - Drag cards to reorder them, or drop them on a folder to move them in
 - Right-click to change a name, URL or folder, delete a bookmark, or open a whole folder at once
 - Pin a folder you use often so every new tab opens on it

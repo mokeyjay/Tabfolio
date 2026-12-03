@@ -46,7 +46,7 @@ import { newImageId, putImage, removeImage } from '../platform/blobs'
 import { getDeviceId } from '../platform/env'
 import { invalidateLocalImage, useLocalImage } from '../hooks/useLocalImage'
 import { GradientMaker } from './GradientMaker'
-import { NumberSetting, Segmented } from './ui'
+import { IconButton, NumberSetting, Segmented } from './ui'
 import { useMessages, type Messages } from '../i18n'
 import {
   IconCheck,
@@ -63,6 +63,7 @@ import {
   IconRestore,
   IconSelectAll,
   IconSelectNone,
+  IconTrash,
   IconUnlink,
 } from './icons'
 
@@ -753,6 +754,7 @@ export function WallpaperSection() {
       title: t.wallpaper.deleteFolderTitle(folder.name),
       message: t.wallpaper.deleteFolderMessage(walls.length),
       confirmLabel: t.wallpaper.deleteFolderConfirm,
+      confirmIcon: IconTrash,
       danger: true,
       onConfirm: async () => {
         await updateSettingsNow((prev) => ({
@@ -902,6 +904,7 @@ export function WallpaperSection() {
       title: t.wallpaper.unlinkTitle,
       message: t.wallpaper.unlinkMessage,
       confirmLabel: t.wallpaper.unlinkConfirm,
+      confirmIcon: IconUnlink,
       danger: true,
       onConfirm: async () => {
         await unlinkDirectory(sourceId)
@@ -934,6 +937,7 @@ export function WallpaperSection() {
       title: t.wallpaper.restorePresetsTitle,
       message: t.wallpaper.restorePresetsMessage(missing.length),
       confirmLabel: t.wallpaper.restorePresetsConfirm,
+      confirmIcon: IconRestore,
       onConfirm: () => {
         patchBg({ wallpapers: [...bg.wallpapers, ...missing] })
         showToast(t.wallpaper.restorePresetsDone(missing.length))
@@ -1243,7 +1247,7 @@ export function WallpaperSection() {
               onChange={(event) => setFolderDraft(event.target.value)}
               onKeyDown={(event) => event.key === 'Enter' && addFolder()}
             />
-            <button type="button" className="bnt-inline-action" onClick={addFolder}>{t.wallpaper.create}</button>
+            <IconButton icon={<IconCheck size={17} aria-hidden />} title={t.wallpaper.create} className="bnt-input-confirm" onClick={addFolder} />
           </div>
         )}
         {urlDraft !== null && (
@@ -1255,7 +1259,7 @@ export function WallpaperSection() {
               onChange={(event) => setUrlDraft(event.target.value)}
               onKeyDown={(event) => event.key === 'Enter' && addUrl(urlDraft)}
             />
-            <button type="button" className="bnt-inline-action" onClick={() => addUrl(urlDraft)}>{t.wallpaper.add}</button>
+            <IconButton icon={<IconCheck size={17} aria-hidden />} title={t.wallpaper.add} className="bnt-input-confirm" onClick={() => addUrl(urlDraft)} />
           </div>
         )}
 

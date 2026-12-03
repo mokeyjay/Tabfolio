@@ -1,24 +1,27 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { CustomIcon } from '../types'
 import { useApp } from '../app/AppContext'
-import { collectFolders } from '../platform/bookmarks'
+import { canDeleteNode, collectFolders } from '../platform/bookmarks'
 import { downscaleImage, newImageId, putImage, removeImage } from '../platform/blobs'
 import { getDeviceId } from '../platform/env'
 import { invalidateLocalImage, useLocalImage } from '../hooks/useLocalImage'
-import { removeBookmark, saveBookmark } from '../state/bookmarksStore'
+import { saveBookmark } from '../state/bookmarksStore'
+import { useDeleteBookmark } from '../hooks/useDeleteBookmark'
 import { getMeta, updateMeta } from '../state/metaStore'
 import { ensureScheme, isValidUrl } from '../utils/url'
 import { splitLeadingEmoji } from '../utils/emoji'
 import { BookmarkIcon } from './BookmarkIcon'
-import { Field } from './ui'
+import { Field, IconButton } from './ui'
+import { FolderPicker } from './FolderPicker'
 import { useDismiss } from '../hooks/useDismiss'
 import { useModalA11y } from '../hooks/useModalA11y'
-import { IconClose, IconLink, IconReset, IconUpload } from './icons'
+import { IconCheck, IconClose, IconLink, IconReset, IconTrash, IconUpload } from './icons'
 import { useMessages } from '../i18n'
 
 export function EditDialog() {
-  const { editNode, setEditNode, root, meta, showToast, askConfirm } = useApp()
+  const { editNode, setEditNode, root, meta, showToast, confirm } = useApp()
   const t = useMessages()
+  const deleteBookmark = useDeleteBookmark()
   const node = editNode!
   const isFolder = !node.url
   const existing = meta[node.key] ?? {}
@@ -29,7 +32,10 @@ export function EditDialog() {
   const [parentId, setParentId] = useState(node.parentId ?? '')
   const [icon, setIcon] = useState<CustomIcon | undefined>(existing.icon)
   const [iconUrlDraft, setIconUrlDraft] = useState<string | null>(null)
+  const [iconUrlError, setIconUrlError] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const iconUrlEditorId = useId()
+  const iconUrlButtonRef = useRef<HTMLButtonElement>(null)
   const fileRef = useRef<HTMLInputElement>(null)
   const titleRef = useRef<HTMLInputElement>(null)
   const overlayRef = useRef<HTMLDivElement>(null)
@@ -61,13 +67,42 @@ export function EditDialog() {
       }
     }
     setEditNode(null)
-  })
+  }, { escape: !confirm && iconUrlDraft === null })
   useModalA11y(overlayRef, dialogRef)
+
+  const cancelIconUrl = () => {
+    // 取消只丢弃地址草稿，不改动已经选定的图标。
+    setIconUrlDraft(null)
+    setIconUrlError(null)
+    iconUrlButtonRef.current?.focus({ preventScroll: true })
+  }
 
   const discardTemporaryIcon = async (current: CustomIcon | undefined) => {
     if (current?.kind !== 'local' || !temporaryImageIds.current.has(current.id)) return
     temporaryImageIds.current.delete(current.id)
     await removeImage(current.id)
+  }
+
+  const applyIconUrl = async () => {
+    if (iconUrlDraft === null) return
+    let parsed: URL
+    try {
+      parsed = new URL(iconUrlDraft.trim())
+    } catch {
+      setIconUrlError(t.edit.invalidIconUrl)
+      return
+    }
+    if (!['http:', 'https:'].includes(parsed.protocol)) {
+      setIconUrlError(t.edit.iconProtocol)
+      return
+    }
+    try {
+      await discardTemporaryIcon(icon)
+      setIcon({ kind: 'url', url: parsed.toString() })
+      cancelIconUrl()
+    } catch (cause) {
+      setIconUrlError(t.edit.cleanupFailed(String(cause)))
+    }
   }
 
   const pickFile = async (file: File | undefined) => {
@@ -84,6 +119,8 @@ export function EditDialog() {
       invalidateLocalImage(id)
       await discardTemporaryIcon(icon)
       setIcon({ kind: 'local', id, mime: small.type, deviceId: getDeviceId() })
+      setIconUrlDraft(null)
+      setIconUrlError(null)
       setError(null)
     } catch (cause) {
       setError(t.edit.readImageFailed(cause instanceof Error ? cause.message : String(cause)))
@@ -130,22 +167,6 @@ export function EditDialog() {
     }
   }
 
-  const del = () => {
-    askConfirm({
-      title: isFolder ? t.menu.deleteFolderTitle : t.menu.deleteBookmarkTitle,
-      message: isFolder
-        ? t.menu.deleteFolderSynced(splitLeadingEmoji(node.title).label, node.count)
-        : t.menu.deleteBookmarkMessage(node.title),
-      confirmLabel: t.menu.delete,
-      danger: true,
-      onConfirm: async () => {
-        await removeBookmark(node)
-        showToast(t.menu.deleted)
-        close()
-      },
-    })
-  }
-
   const previewNode = {
     ...node,
     title: title || node.title,
@@ -164,6 +185,12 @@ export function EditDialog() {
         tabIndex={-1}
         aria-label={isFolder ? t.edit.editFolder : t.edit.editBookmark}
         onMouseDown={(e) => e.stopPropagation()}
+        onKeyDown={(event) => {
+          if (event.key !== 'Escape' || iconUrlDraft === null || confirm) return
+          event.preventDefault()
+          event.stopPropagation()
+          cancelIconUrl()
+        }}
       >
         <div className="bnt-dialog-head">
           <div className="bnt-dialog-title">{isFolder ? t.edit.editFolder : t.edit.editBookmark}</div>
@@ -193,11 +220,18 @@ export function EditDialog() {
                 {t.edit.uploadImage}
               </button>
               <button
+                ref={iconUrlButtonRef}
                 type="button"
                 className="bnt-inline-action"
-                onClick={() =>
-                  setIconUrlDraft(iconUrlDraft === null ? (icon?.kind === 'url' ? icon.url : 'https://') : null)
-                }
+                aria-expanded={iconUrlDraft !== null}
+                aria-controls={iconUrlDraft !== null ? iconUrlEditorId : undefined}
+                onClick={() => {
+                  if (iconUrlDraft !== null) cancelIconUrl()
+                  else {
+                    setIconUrlError(null)
+                    setIconUrlDraft(icon?.kind === 'url' ? icon.url : 'https://')
+                  }
+                }}
               >
                 <IconLink size={12} />
                 {t.edit.imageUrl}
@@ -210,6 +244,7 @@ export function EditDialog() {
                     void discardTemporaryIcon(icon).then(() => {
                       setIcon(undefined)
                       setIconUrlDraft(null)
+                      setIconUrlError(null)
                     }).catch((cause: unknown) => {
                       setError(t.edit.cleanupFailed(String(cause)))
                     })
@@ -231,39 +266,36 @@ export function EditDialog() {
         </div>
 
         {iconUrlDraft !== null && (
-          <div className="bnt-input-group">
-            <input
-              autoFocus
-              value={iconUrlDraft}
-              placeholder={t.edit.iconUrlPlaceholder}
-              onChange={(e) => setIconUrlDraft(e.target.value)}
-            />
-            <button
-              type="button"
-              className="bnt-inline-action"
-              onClick={() => {
-                let parsed: URL
-                try {
-                  parsed = new URL(iconUrlDraft.trim())
-                } catch {
-                  setError(t.edit.invalidIconUrl)
-                  return
-                }
-                if (!['http:', 'https:'].includes(parsed.protocol)) {
-                  setError(t.edit.iconProtocol)
-                  return
-                }
-                void discardTemporaryIcon(icon).then(() => {
-                  setIcon({ kind: 'url', url: parsed.toString() })
-                  setIconUrlDraft(null)
-                  setError(null)
-                }).catch((cause: unknown) => {
-                  setError(t.edit.cleanupFailed(String(cause)))
-                })
-              }}
-            >
-              {t.edit.useIcon}
-            </button>
+          <div id={iconUrlEditorId} className="bnt-group">
+            <div className="bnt-input-group">
+              <input
+                autoFocus
+                aria-label={t.edit.imageUrl}
+                value={iconUrlDraft}
+                placeholder={t.edit.iconUrlPlaceholder}
+                onChange={(event) => {
+                  setIconUrlDraft(event.target.value)
+                  setIconUrlError(null)
+                }}
+                onKeyDown={(event) => {
+                  if (event.key !== 'Enter') return
+                  event.preventDefault()
+                  void applyIconUrl()
+                }}
+              />
+              <IconButton
+                icon={<IconCheck size={17} aria-hidden />}
+                title={t.edit.useIcon}
+                className="bnt-input-confirm"
+                onClick={() => void applyIconUrl()}
+              />
+              <IconButton
+                icon={<IconClose size={17} aria-hidden />}
+                title={t.edit.cancelImageUrl}
+                onClick={cancelIconUrl}
+              />
+            </div>
+            {iconUrlError && <div className="bnt-error" role="alert">{iconUrlError}</div>}
           </div>
         )}
         {icon?.kind === 'local' && (
@@ -299,30 +331,26 @@ export function EditDialog() {
           </div>
         )}
 
-        <Field label={t.edit.parentFolder}>
-          <select
-            className="bnt-select"
-            value={parentId}
-            onChange={(e) => setParentId(e.target.value)}
-          >
-            {folders.map((f) => (
-              <option key={f.id} value={f.id}>
-                {'　'.repeat(f.depth)}
-                {splitLeadingEmoji(f.title).label}
-              </option>
-            ))}
-          </select>
-        </Field>
+        <FolderPicker
+          label={t.edit.parentFolder}
+          value={parentId}
+          onChange={setParentId}
+          folders={folders}
+        />
 
         {error && <div className="bnt-error">{error}</div>}
 
         <div className="bnt-divider" />
         <div className="bnt-dialog-foot">
-          <button type="button" className="bnt-btn-danger" onClick={del}>
-            {t.common.delete}
-          </button>
+          {canDeleteNode(node) && (
+            <button type="button" className="bnt-btn-danger" onClick={() => deleteBookmark(node, close)}>
+              <IconTrash size={16} aria-hidden />
+              {t.common.delete}
+            </button>
+          )}
           <span className="bnt-spacer" />
           <button type="button" className="bnt-btn-ghost" onClick={close}>
+            <IconClose size={16} aria-hidden />
             {t.edit.cancel}
           </button>
           <button
@@ -330,6 +358,7 @@ export function EditDialog() {
             className="bnt-btn bnt-btn-primary bnt-btn-lg"
             onClick={() => void save()}
           >
+            <IconCheck size={16} aria-hidden />
             {t.edit.save}
           </button>
         </div>

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 /** 退出动画的时长，和 CSS 里的 bnt-*-out 保持一致 */
 const EXIT_MS = 150
@@ -13,8 +13,8 @@ const EXIT_MS = 150
  * 那么 `closing` 会留在上一次关闭时的 true，下次打开会直接播淡出、停在 opacity 0 ——
  * 一个看不见却仍然拦截点击的遮罩，表现就是弹窗一闪而过、整个页面点不动了。
  */
-export function useDismiss(commit: () => void, options: { escape?: boolean } = {}) {
-  const { escape = true } = options
+export function useDismiss(commit: () => void, options: { escape?: boolean; resetKey?: unknown } = {}) {
+  const { escape = true, resetKey } = options
   const [closing, setClosing] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const commitRef = useRef(commit)
@@ -33,6 +33,8 @@ export function useDismiss(commit: () => void, options: { escape?: boolean } = {
     if (!escape) return
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
+      // 下拉框先收起自己的选项，第二次 Esc 才关闭所在弹窗。
+      if (e.target instanceof Element && e.target.closest('[role="combobox"][aria-expanded="true"], [data-dismiss-scope="popover"]')) return
       e.stopPropagation()
       dismiss()
     }
@@ -41,7 +43,13 @@ export function useDismiss(commit: () => void, options: { escape?: boolean } = {
     return () => window.removeEventListener('keydown', onKey, true)
   }, [escape, dismiss])
 
-  useEffect(() => () => clearTimeout(timer.current), [])
+  // 菜单切换到另一个目标时立即复用弹层，旧目标的淡出计时器不能关闭新目标。
+  useLayoutEffect(() => {
+    clearTimeout(timer.current)
+    timer.current = undefined
+    setClosing(false)
+    return () => clearTimeout(timer.current)
+  }, [resetKey])
 
   return { closing, dismiss }
 }

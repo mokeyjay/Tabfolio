@@ -9,7 +9,7 @@ export function SettingsButton() {
   return (
     <button
       type="button"
-      className={`bnt-iconbtn bnt-iconbtn-lg bnt-settings-trigger${settingsOpen ? ' is-on' : ''}`}
+      className="bnt-iconbtn bnt-iconbtn-lg bnt-settings-trigger"
       title={t.settings.title}
       aria-label={t.settings.title}
       aria-haspopup="dialog"

@@ -110,9 +110,12 @@ const mockApi: BookmarksApi | undefined = import.meta.env.DEV ? (() => {
       if (changes.url !== undefined) node.url = changes.url
       emit()
     },
-    async remove(id) {
+    async remove(id, isFolder) {
       const parent = findParent(id)
       if (!parent?.children) return
+      if (!isFolder && findNode(id)?.children?.length) {
+        throw new Error(messages().errors.folderNotEmpty)
+      }
       parent.children = parent.children.filter((c) => c.id !== id)
       reindex(parent)
       emit()
@@ -254,4 +257,13 @@ export function findById(root: BookmarkNode, id: string): BookmarkNode | null {
     if (n.id === id) hit = n
   })
   return hit
+}
+
+/** 浏览器的虚拟根和内置顶层目录不能编辑名称、位置或图标。 */
+export function canEditNode(node: BookmarkNode): boolean {
+  return node.depth > 0
+}
+
+export function canDeleteNode(node: BookmarkNode): boolean {
+  return canEditNode(node)
 }

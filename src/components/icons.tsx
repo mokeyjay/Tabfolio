@@ -5,6 +5,8 @@
  * 构建时能摇掉没用到的部分。集中在这一层再导出，是为了让「换一套图标库」只改这个文件，
  * 顺便给每个用途一个语义化的名字。
  */
+export type { RemixiconComponentType as IconComponent } from '@remixicon/react'
+
 export {
   RiSearchLine as IconSearch,
   RiCloseLine as IconClose,
@@ -22,6 +24,7 @@ export {
   RiUnpinLine as IconUnpin,
   RiPushpin2Line as IconPinOutline,
   RiEditLine as IconEdit,
+  RiFileCopyLine as IconCopy,
   RiDeleteBinLine as IconTrash,
   RiExternalLinkLine as IconExternal,
   RiCheckLine as IconCheck,
@@ -37,6 +40,7 @@ export {
   RiDragMove2Line as IconDrag,
   RiCommandLine as IconCommand,
   RiGlobalLine as IconGlobal,
+  RiGithubLine as IconGithub,
   RiHome5Line as IconHome,
   RiFolderLine as IconFolderOutline,
   RiPaletteLine as IconPalette,

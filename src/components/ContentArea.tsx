@@ -7,6 +7,8 @@ import { FolderContentsRoot, Grid } from './FolderContents'
 import { SlidingGroup } from './ui'
 import { IconFolderOutline, IconGlobal, IconHome, IconSearch } from './icons'
 import { SettingsButton } from './SettingsButton'
+import { CreateFolderButton } from './CreateFolderButton'
+import { CreateBookmarkButton } from './CreateBookmarkButton'
 import { useMessages, type Messages } from '../i18n'
 
 /** 按唯一定位路径逐级还原祖先目录，避免重名目录或标题中的斜杠造成误跳转。 */
@@ -138,6 +140,8 @@ export function ContentArea() {
               ariaLabel={t.content.searchScope}
             />
           )}
+          <CreateBookmarkButton />
+          <CreateFolderButton />
           <SettingsButton />
         </header>
 

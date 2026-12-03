@@ -7,6 +7,8 @@ import { Background } from '../components/Background'
 import { ContextMenu } from '../components/ContextMenu'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { EditDialog } from '../components/EditDialog'
+import { CreateFolderDialog } from '../components/CreateFolderDialog'
+import { CreateBookmarkDialog } from '../components/CreateBookmarkDialog'
 import { SettingsDialog } from '../components/SettingsDialog'
 import { useDismiss } from '../hooks/useDismiss'
 
@@ -26,7 +28,10 @@ function Toast({ message, onClose }: { message: string; onClose: () => void }) {
 }
 
 export function App() {
-  const { settings, ready, editNode, settingsOpen, toast, menu, confirm, closeToast } = useApp()
+  const {
+    settings, ready, editNode, newBookmarkParent, setNewBookmarkParent,
+    newFolderParent, settingsOpen, toast, menu, confirm, closeToast,
+  } = useApp()
   const theme = useAppearance(settings)
   const t = useMessages()
 
@@ -45,6 +50,10 @@ export function App() {
         <div className="bnt-boot">{t.boot.loading}</div>
       )}
       {editNode && <EditDialog key={editNode.id} />}
+      {newBookmarkParent && (
+        <CreateBookmarkDialog parent={newBookmarkParent} onClose={() => setNewBookmarkParent(null)} />
+      )}
+      {newFolderParent && <CreateFolderDialog />}
       {settingsOpen && <SettingsDialog />}
       {/* 这两个必须条件挂载：常驻的话 useDismiss 的 closing 会留在上次关闭的状态 */}
       {menu?.node && <ContextMenu />}

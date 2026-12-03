@@ -176,6 +176,7 @@ export function GradientMaker({
           </button>
           <span className="bnt-spacer" />
           <button type="button" className="bnt-btn-ghost" onClick={dismiss}>
+            <IconClose size={16} aria-hidden />
             {t.gradient.cancel}
           </button>
           <button

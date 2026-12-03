@@ -47,6 +47,7 @@ function ResetDisplayTab({ onReset }: { onReset: () => void | Promise<void> }) {
           }
         }}
       >
+        <IconRestore size={16} aria-hidden />
         {t.display.resetTab}
       </button>
     </div>
@@ -530,6 +531,7 @@ export function ThemeDisplayTab() {
       title: t.display.resetThemeTitle(name),
       message: t.display.resetThemeMessage(name),
       confirmLabel: t.display.resetThemeConfirm,
+      confirmIcon: IconRestore,
       onConfirm: () => {
         updateSettings((prev) => ({
           ...prev,
@@ -690,6 +692,7 @@ export function ThemeDisplayTab() {
           className="bnt-inline-action"
           onClick={() => askRecommendation(theme, t.display.recommendApplyNow(theme.name(t)))}
         >
+          <IconCheck size={14} aria-hidden />
           {t.display.recommendApplyNow(theme.name(t))}
         </button>
       </div>

@@ -3,22 +3,18 @@ import {
   DndContext,
   DragOverlay,
   PointerSensor,
-  closestCenter,
-  pointerWithin,
   useDroppable,
   useSensor,
   useSensors,
-  type CollisionDetection,
   type DragEndEvent,
   type DragStartEvent,
 } from '@dnd-kit/core'
 import type { BookmarkNode } from '../types'
-import { moveBookmark } from '../state/bookmarksStore'
-import { BookmarkIcon } from '../components/BookmarkIcon'
-import { useMeta } from '../state/metaStore'
-import { splitLeadingEmoji } from '../utils/emoji'
+import { BookmarkCardSurface } from '../components/BookmarkCardSurface'
 import { useApp } from './AppContext'
 import { useMessages } from '../i18n'
+import { bookmarkCollision } from './bookmarkCollision'
+import { persistBookmarkDrop } from './bookmarkDrop'
 
 /** 拖拽数据的两种形态：可排序的节点，和「放进这个目录」的落点 */
 export type DragData =
@@ -71,41 +67,12 @@ export function IntoZone({
   )
 }
 
-/** 目标目录是不是被拖节点自己或它的子孙 —— 拖进去会把子树弄丢 */
-function isSelfOrDescendant(target: BookmarkNode, source: BookmarkNode): boolean {
-  return (
-    target.id === source.id ||
-    (!source.url && target.path.startsWith(`${source.path}/`))
-  )
-}
-
-/**
- * 落点判定。
- *
- * 指针命中的落点往往是嵌套的：一张卡片同时落在它所属的目录区块里，而区块又落在
- * 内容区里。按面积从小到大排序，最内层、最具体的那个自然胜出 —— 于是「拖到卡片之间」
- * 精确排序、「拖到区块空白处」进这个目录、「拖到内容区空白处」回到当前目录，
- * 三种意图各归各位。
- */
-const collisionDetection: CollisionDetection = (args) => {
-  const hits = pointerWithin(args)
-  if (hits.length > 1) {
-    const area = (id: (typeof hits)[number]['id']) => {
-      const rect = args.droppableRects.get(id)
-      return rect ? rect.width * rect.height : Number.POSITIVE_INFINITY
-    }
-    return [...hits].sort((a, b) => area(a.id) - area(b.id))
-  }
-  if (hits.length) return hits
-  return closestCenter(args)
-}
-
 export function DragProvider({ children }: { children: ReactNode }) {
   const t = useMessages()
   const { showToast } = useApp()
-  const meta = useMeta()
   const [activeNode, setActiveNode] = useState<BookmarkNode | null>(null)
   const draggedAt = useRef(0)
+  const committing = useRef(false)
 
   // 6px 的位移才算开始拖拽，这样单击打开书签不受影响
   const sensors = useSensors(
@@ -122,58 +89,41 @@ export function DragProvider({ children }: { children: ReactNode }) {
     draggedAt.current = Date.now()
   }
 
-  const onDragEnd = (e: DragEndEvent) => {
-    const source = (e.active.data.current as DragData | undefined)?.node
-    finish()
-    const target = e.over?.data.current as DragData | undefined
-    if (!source || !target) return
-
-    if (target.kind === 'into') {
-      if (isSelfOrDescendant(target.node, source)) return
-      // 已经在这个目录里了，拖到空白处不该把它甩到末尾
-      if (source.parentId === target.node.id) return
-      void moveBookmark(source, { parentId: target.node.id }).catch((cause: unknown) => {
-        showToast(t.drag.moveFailed(cause instanceof Error ? cause.message : String(cause)))
-      })
-      return
-    }
-
-    const dest = target.node
-    if (dest.id === source.id || !dest.parentId) return
-    if (isSelfOrDescendant(dest, source)) return
-
-    // chrome.bookmarks.move 的 index 说的是「移出之前」的下标，同目录内往后移时
-    // 浏览器会自己减一。所以想让节点最终落在 dest.index 上，往后拖要先加一 ——
-    // 否则拖到紧邻的下一个位置会算出原地不动。
-    const sameParent = source.parentId === dest.parentId
-    const index = sameParent && dest.index > source.index ? dest.index + 1 : dest.index
-    void moveBookmark(source, { parentId: dest.parentId, index }).catch((cause: unknown) => {
+  const cancelDrop = async (event: DragEndEvent): Promise<boolean> => {
+    committing.current = true
+    try {
+      // onDragEnd 的返回值不会被排序库等待。cancelDrop 的异步结果会被等待，
+      // 因而书签树刷新前仍保留浮层与让位状态，避免先回到旧位置、再跳到新位置。
+      await persistBookmarkDrop(
+        (event.active.data.current as DragData | undefined)?.node,
+        event.over?.data.current as DragData | undefined,
+      )
+      return false
+    } catch (cause) {
       showToast(t.drag.moveFailed(cause instanceof Error ? cause.message : String(cause)))
-    })
+      return true
+    } finally {
+      committing.current = false
+    }
   }
 
-  const justDragged = useCallback(() => Date.now() - draggedAt.current < 250, [])
-
-  const preview = activeNode ? splitLeadingEmoji(activeNode.title) : null
+  const justDragged = useCallback(() => committing.current || Date.now() - draggedAt.current < 250, [])
 
   return (
     <Ctx.Provider value={{ activeNode, justDragged }}>
       <DndContext
         sensors={sensors}
-        collisionDetection={collisionDetection}
+        collisionDetection={bookmarkCollision}
+        cancelDrop={cancelDrop}
         onDragStart={onDragStart}
-        onDragEnd={onDragEnd}
+        onDragEnd={finish}
         onDragCancel={finish}
       >
         {children}
-        <DragOverlay dropAnimation={null}>
+        {/* 使用 dnd-kit 自带的泊入动画；保存和树刷新已由 cancelDrop 等待完成。 */}
+        <DragOverlay>
           {activeNode && (
-            <div className="bnt-card is-overlay">
-              <BookmarkIcon node={activeNode} meta={meta[activeNode.key]} />
-              <span className="bnt-card-body">
-                <span className="bnt-card-title">{preview?.label || t.common.untitled}</span>
-              </span>
-            </div>
+            <BookmarkCardSurface node={activeNode} className="is-overlay" />
           )}
         </DragOverlay>
       </DndContext>

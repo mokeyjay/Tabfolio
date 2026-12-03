@@ -9,7 +9,8 @@ import {
   type ReactNode,
 } from 'react'
 import type { BookmarkNode, Settings } from '../types'
-import { collectBookmarks, findByPath } from '../platform/bookmarks'
+import type { IconComponent } from '../components/icons'
+import { canEditNode, collectBookmarks, findByPath } from '../platform/bookmarks'
 import { openUrl } from '../platform/tabs'
 import { useBookmarksState } from '../state/bookmarksStore'
 import { useSettings, updateSettings } from '../state/settingsStore'
@@ -28,10 +29,23 @@ export interface ConfirmSpec {
   /** 一句话说清后果就够；要摆一份清单(比如主题推荐配置)时也可以给一段 JSX */
   message: ReactNode
   confirmLabel: string
+  confirmIcon?: IconComponent
   /** 不给就是「取消」。取消不总是「什么都不做」，有时它自己也是一个选择 */
   cancelLabel?: string
   danger?: boolean
   onConfirm: () => void | Promise<void>
+  alternative?: {
+    label: string
+    icon?: IconComponent
+    danger?: boolean
+    onConfirm: () => void | Promise<void>
+    confirmation?: {
+      title: string
+      message: ReactNode
+      confirmLabel: string
+      confirmIcon?: IconComponent
+    }
+  }
 }
 
 export interface ToastSpec {
@@ -62,6 +76,10 @@ interface AppValue {
 
   editNode: BookmarkNode | null
   setEditNode(node: BookmarkNode | null): void
+  newBookmarkParent: BookmarkNode | null
+  setNewBookmarkParent(node: BookmarkNode | null): void
+  newFolderParent: BookmarkNode | null
+  setNewFolderParent(node: BookmarkNode | null): void
 
   settingsOpen: boolean
   setSettingsOpen(v: boolean): void
@@ -105,7 +123,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const stats = useStats()
 
   const [query, setQuery] = useState('')
-  const [editNode, setEditNode] = useState<BookmarkNode | null>(null)
+  const [editNode, setEditingNode] = useState<BookmarkNode | null>(null)
+  const setEditNode = useCallback((node: BookmarkNode | null) => {
+    if (!node || canEditNode(node)) setEditingNode(node)
+  }, [])
+  const [newBookmarkParent, setNewBookmarkParent] = useState<BookmarkNode | null>(null)
+  const [newFolderParent, setNewFolderParent] = useState<BookmarkNode | null>(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [menu, setMenu] = useState<MenuTarget | null>(null)
   const [confirm, setConfirm] = useState<ConfirmSpec | null>(null)
@@ -209,7 +232,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setMenu(null)
-        setConfirm(null)
       }
     }
     window.addEventListener('keydown', onKey)
@@ -233,6 +255,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     open,
     editNode,
     setEditNode,
+    newBookmarkParent,
+    setNewBookmarkParent,
+    newFolderParent,
+    setNewFolderParent,
     settingsOpen,
     setSettingsOpen,
     menu,

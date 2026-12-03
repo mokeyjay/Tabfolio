@@ -1,15 +1,11 @@
-import { useId, type CSSProperties } from 'react'
+import { useId, useRef } from 'react'
 import { useDroppable } from '@dnd-kit/core'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import type { BookmarkNode } from '../types'
 import { useApp } from '../app/AppContext'
 import { intoId, useDrag } from '../app/DragProvider'
-import { displayDomain } from '../utils/url'
-import { splitLeadingEmoji } from '../utils/emoji'
-import { useCardTint } from '../hooks/useCardTint'
-import { BookmarkIcon } from './BookmarkIcon'
-import { useMessages } from '../i18n'
+import { BookmarkCardSurface } from './BookmarkCardSurface'
 
 /** 目录卡片中段的落点 —— 拖到这里是「放进这个目录」，拖到两侧则是排序 */
 function FolderDropZone({ node }: { node: BookmarkNode }) {
@@ -28,21 +24,15 @@ function FolderDropZone({ node }: { node: BookmarkNode }) {
  * 除了图标不同没有任何区别，没必要为它另做一套组件。
  */
 export function BookmarkCard({ node }: { node: BookmarkNode }) {
-  const { settings, meta, open, selectFolder, openMenu } = useApp()
+  const { open, selectFolder, openMenu } = useApp()
   const { justDragged, activeNode } = useDrag()
-  const t = useMessages()
+  const skipEntryAnimation = useRef(false)
+  // DOM 重排可能重新播放入场动画。参与过拖拽后持续停用它，避免松手时闪隐再淡入。
+  if (activeNode) skipEntryAnimation.current = true
   const { attributes, listeners, setNodeRef, transform, transition, isDragging, isOver } =
     useSortable({ id: node.id, data: { kind: 'node', node } })
 
   const isFolder = !node.url
-  const { label } = splitLeadingEmoji(node.title)
-  const tint = useCardTint(node, meta[node.key], settings.display.tintCards)
-
-  const sub = isFolder
-    ? t.card.folderCount(node.count)
-    : settings.display.showDomain
-      ? displayDomain(node.url!)
-      : ''
 
   // 插入位置提示：同目录内往后拖时落在目标右侧，其余情况落在左侧
   const insertAfter =
@@ -56,31 +46,19 @@ export function BookmarkCard({ node }: { node: BookmarkNode }) {
         : ' is-drop-before'
       : ''
 
-  /*
-   * 只有真正在被 sortable 挪动时才接管 transform / transition。
-   * useSortable 平时也会给出一个 `transition: transform linear`(时长 0s),
-   * 内联下来会把 CSS 里的 hover 过渡整个盖掉，卡片就变成硬跳。
-   */
-  const dragStyle = transform
+  // 重排时即便位移已清空，排序库的零时长过渡仍必须生效。
+  // 若此时提前退回 CSS 的 hover 过渡，旧位移会从新的网格位置再滑一次。
+  const dragStyle = transform || transition
     ? { transform: CSS.Translate.toString(transform), transition }
     : undefined
-
-  const style = tint
-    ? ({
-        ...dragStyle,
-        '--bnt-card-tint': tint,
-        '--bnt-tint-a': settings.display.tintStrength / 100,
-      } as CSSProperties)
-    : dragStyle
+  const motionStyle = skipEntryAnimation.current ? { ...dragStyle, animation: 'none' } : dragStyle
 
   return (
-    <div
+    <BookmarkCardSurface
+      node={node}
       ref={setNodeRef}
-      style={style}
-      className={`bnt-card${isDragging ? ' is-dragging' : ''}${dropClass}${
-        tint ? ' has-tint' : ''
-      }`}
-      title={isFolder ? label : `${label}\n${node.url}`}
+      style={motionStyle}
+      className={`${isDragging ? 'is-dragging' : ''}${dropClass}`}
       {...attributes}
       {...listeners}
       onClick={(e) => {
@@ -104,12 +82,7 @@ export function BookmarkCard({ node }: { node: BookmarkNode }) {
       }}
       onContextMenu={(e) => openMenu(e, node)}
     >
-      <BookmarkIcon node={node} meta={meta[node.key]} />
-      <span className="bnt-card-body">
-        <span className="bnt-card-title">{label || t.common.untitled}</span>
-        {sub && <span className="bnt-card-sub">{sub}</span>}
-      </span>
       {isFolder && <FolderDropZone node={node} />}
-    </div>
+    </BookmarkCardSurface>
   )
 }

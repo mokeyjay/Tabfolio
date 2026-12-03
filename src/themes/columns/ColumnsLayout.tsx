@@ -8,7 +8,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react'
 import { useDroppable } from '@dnd-kit/core'
-import { SortableContext, verticalListSortingStrategy, useSortable } from '@dnd-kit/sortable'
+import { verticalListSortingStrategy, useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import type { BookmarkNode, SearchScope } from '../../types'
 import { useApp } from '../../app/AppContext'
@@ -17,7 +17,10 @@ import { updateSettings } from '../../state/settingsStore'
 import { displayDomain } from '../../utils/url'
 import { splitLeadingEmoji } from '../../utils/emoji'
 import { BookmarkIcon } from '../../components/BookmarkIcon'
+import { BookmarkSortableContext as SortableContext } from '../../components/BookmarkSortableContext'
 import { SettingsButton } from '../../components/SettingsButton'
+import { CreateFolderButton } from '../../components/CreateFolderButton'
+import { CreateBookmarkButton } from '../../components/CreateBookmarkButton'
 import { SlidingGroup } from '../../components/ui'
 import {
   IconChevronRight,
@@ -505,6 +508,8 @@ export function ColumnsLayout() {
             })}
           </nav>
           <ColumnsSearch />
+          <CreateBookmarkButton />
+          <CreateFolderButton />
           <SettingsButton />
         </header>
 

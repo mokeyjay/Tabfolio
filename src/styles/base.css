@@ -632,6 +632,9 @@ svg {
 .bnt-settings-trigger {
   color: var(--bnt-text-dim);
 }
+.bnt-settings-trigger[aria-expanded='true'] {
+  color: var(--bnt-accent);
+}
 /* 鼠标打开窗口后的焦点恢复不画键盘环；后续键盘操作仍正常显示焦点。 */
 .bnt-settings-trigger[data-restored-focus]:focus-visible {
   outline: none;
@@ -868,7 +871,8 @@ svg {
 .bnt-card.is-overlay {
   cursor: grabbing;
   animation: none;
-  transform: scale(1.04) rotate(-1deg);
+  /* 位移与泊入缩放交给 DragOverlay，避免子节点的倾斜干扰落点测量。 */
+  transform: none;
   box-shadow: inset 0 1px 0 var(--bnt-sheen), var(--bnt-shadow-float);
 }
 
@@ -1682,13 +1686,187 @@ svg {
   width: 100%;
 }
 .bnt-input:focus,
-.bnt-select:focus,
+.bnt-select:focus-visible,
+.bnt-select[aria-expanded='true'],
 .bnt-textarea:focus,
 .bnt-input-group:focus-within {
   background: var(--bnt-field-bg-focus);
   border-color: var(--bnt-accent);
   box-shadow: 0 0 0 3px var(--bnt-accent-soft);
 }
+.bnt-select {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+}
+.bnt-select-value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bnt-select-arrow {
+  flex: none;
+  color: var(--bnt-text-dim);
+  transition: transform 0.16s ease;
+}
+.bnt-select-arrow.is-open {
+  transform: rotate(180deg);
+}
+.bnt-select-list {
+  position: fixed;
+  inset: auto;
+  z-index: 100;
+  margin: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 5px;
+  border-radius: var(--bnt-radius-ctl);
+  color: var(--bnt-text);
+  font-size: 14px;
+}
+.bnt-select-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 8px;
+  border-radius: var(--bnt-radius-inner);
+  cursor: pointer;
+}
+.bnt-select-option[data-active='true'] {
+  background: var(--bnt-seg-bg);
+}
+.bnt-select-option[aria-selected='true'] {
+  color: var(--bnt-accent);
+  background: var(--bnt-accent-soft);
+}
+.bnt-select-check {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 16px;
+}
+/* ---------- 书签目录树选择器 ---------- */
+.bnt-folder-picker-trigger {
+  height: 58px;
+  padding: 9px 12px;
+  gap: 10px;
+}
+.bnt-folder-picker-trigger > .bnt-folder-picker-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  color: var(--bnt-accent);
+  background: var(--bnt-accent-soft);
+}
+.bnt-folder-picker-selection {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.bnt-folder-picker-selection strong,
+.bnt-folder-picker-selection small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bnt-folder-picker-selection strong { font-size: 14px; font-weight: 600; }
+.bnt-folder-picker-selection small { font-size: 11.5px; color: var(--bnt-text-dim); }
+.bnt-folder-picker-popover {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 16px;
+  color: var(--bnt-text);
+  animation: bnt-fade-in 0.12s ease;
+}
+.bnt-folder-picker-popover.bnt-glass { background: var(--bnt-dialog-bg); }
+.bnt-folder-picker-search {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 10px;
+  padding: 0 10px;
+  height: 38px;
+  border: 1px solid var(--bnt-field-border);
+  border-radius: 10px;
+  background: var(--bnt-field-bg);
+  color: var(--bnt-text-dim);
+}
+.bnt-folder-picker-search:focus-within { border-color: var(--bnt-accent); }
+.bnt-folder-picker-search input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  background: none;
+  border: 0;
+  outline: none;
+  color: var(--bnt-text);
+  font-size: 13px;
+}
+.bnt-folder-picker-search input::placeholder { color: var(--bnt-text-faint); }
+.bnt-folder-picker-search .bnt-iconbtn { width: 24px; height: 24px; }
+.bnt-folder-picker-tree {
+  flex: 1;
+  min-height: 44px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 8px 8px;
+  outline-offset: -3px;
+  scrollbar-gutter: stable;
+}
+.bnt-folder-picker-row {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  gap: 6px;
+  margin: 1px 0;
+  padding: 4px 10px 4px calc(6px + var(--bnt-folder-level) * 18px);
+  border-radius: 8px;
+  font-size: 13.5px;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+.bnt-folder-picker-row:hover,
+.bnt-folder-picker-row[data-active='true'] { background: var(--bnt-seg-bg); }
+.bnt-folder-picker-row[aria-selected='true'] {
+  color: var(--bnt-accent);
+  background: var(--bnt-accent-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bnt-accent) 18%, transparent);
+  font-weight: 600;
+}
+.bnt-folder-picker-row.is-context { color: var(--bnt-text-dim); }
+.bnt-folder-picker-disclosure {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 20px;
+  height: 24px;
+  border-radius: 5px;
+  color: var(--bnt-text-dim);
+}
+button.bnt-folder-picker-disclosure:hover { color: var(--bnt-text); background: var(--bnt-surface-hover); }
+.bnt-folder-picker-disclosure svg { transition: transform 0.14s ease; }
+.bnt-folder-picker-disclosure svg.is-open { transform: rotate(90deg); }
+.bnt-folder-picker-icon { flex: none; width: 22px; height: 22px; display: grid; place-items: center; font-size: 17px; }
+.bnt-folder-picker-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bnt-folder-picker-name mark { background: none; color: var(--bnt-accent); font-weight: 650; }
+.bnt-folder-picker-selected { margin-left: 8px; }
+.bnt-folder-picker-empty { min-height: 114px; display: grid; place-content: center; justify-items: center; gap: 10px; color: var(--bnt-text-faint); font-size: 13px; }
+
 .bnt-textarea {
   min-height: 116px;
   padding: 11px 12px;
@@ -1710,6 +1888,18 @@ svg {
   background: none;
   border: none;
   outline: none;
+}
+.bnt-input-group > .bnt-iconbtn {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--bnt-radius-inner);
+}
+.bnt-input-confirm,
+.bnt-input-confirm:hover {
+  color: var(--bnt-accent);
+}
+.bnt-input-confirm:hover {
+  background: var(--bnt-accent-soft);
 }
 .bnt-number-setting {
   width: 100%;
@@ -2610,6 +2800,10 @@ svg {
 .bnt-btn-lg {
   padding: 9px 22px;
   height: auto;
+}
+.bnt-dialog button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .bnt-error {

@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useDroppable } from '@dnd-kit/core'
-import { SortableContext, rectSortingStrategy, useSortable } from '@dnd-kit/sortable'
+import { rectSortingStrategy, useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import type { BookmarkNode, SearchScope } from '../../types'
 import { useApp } from '../../app/AppContext'
@@ -13,7 +13,10 @@ import { useCardTint } from '../../hooks/useCardTint'
 import { hexToRgb } from '../../utils/color'
 import { useMessages, type Messages } from '../../i18n'
 import { BookmarkIcon } from '../../components/BookmarkIcon'
+import { BookmarkSortableContext as SortableContext } from '../../components/BookmarkSortableContext'
 import { SettingsButton } from '../../components/SettingsButton'
+import { CreateFolderButton } from '../../components/CreateFolderButton'
+import { CreateBookmarkButton } from '../../components/CreateBookmarkButton'
 import { SlidingGroup } from '../../components/ui'
 import {
   IconClear,
@@ -383,6 +386,8 @@ export function WhitespaceLayout() {
       </div>
 
       <div className="bnt-whitespace-actions">
+        <CreateBookmarkButton />
+        <CreateFolderButton />
         <SettingsButton />
       </div>
     </div>

@@ -4,13 +4,16 @@ import {
   useRef,
   useState,
 } from 'react'
-import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
+import { useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import type { BookmarkNode, SearchScope } from '../../types'
 import { useApp } from '../../app/AppContext'
 import { IntoZone, useDrag } from '../../app/DragProvider'
 import { BookmarkIcon } from '../../components/BookmarkIcon'
+import { BookmarkSortableContext as SortableContext } from '../../components/BookmarkSortableContext'
 import { SettingsButton } from '../../components/SettingsButton'
+import { CreateFolderButton } from '../../components/CreateFolderButton'
+import { CreateBookmarkButton } from '../../components/CreateBookmarkButton'
 import { SlidingGroup } from '../../components/ui'
 import {
   IconClear,
@@ -296,6 +299,8 @@ export function ColumnarLayout() {
           <span className="bnt-columnar-total">{t.sidebar.total(root.count)}</span>
           <span className="bnt-columnar-toolbar-spacer" />
           <ColumnarSearch />
+          <CreateBookmarkButton />
+          <CreateFolderButton />
           <SettingsButton />
         </header>
 

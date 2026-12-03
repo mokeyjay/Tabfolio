@@ -14,7 +14,7 @@ import { clearStats } from '../state/statsStore'
 import { WallpaperSection } from './WallpaperSection'
 import { Switch } from './ui'
 import { Tabs } from './Tabs'
-import { IconClose } from './icons'
+import { IconClose, IconExternal, IconGithub, IconGlobal, IconRestore, IconTrash } from './icons'
 import { useDismiss } from '../hooks/useDismiss'
 import { useDraggableWindow } from '../hooks/useDraggableWindow'
 import { BackgroundDisplayTab, ContentDisplayTab, LayoutDisplayTab, ThemeDisplayTab } from './DisplaySettingsTabs'
@@ -84,6 +84,7 @@ function ResetCurrentTab({
               title: t.settings.resetPageTitle(name),
               message: message ?? t.settings.resetPageMessage(name),
               confirmLabel: t.common.reset,
+              confirmIcon: IconRestore,
               danger: true,
               onConfirm: async () => {
                 await onReset()
@@ -92,6 +93,7 @@ function ResetCurrentTab({
             })
           }
         >
+          <IconRestore size={16} aria-hidden />
           {t.settings.resetPage}
         </button>
       </div>
@@ -187,6 +189,7 @@ function AdvancedTab() {
                 title: t.settings.clearStatsTitle,
                 message: t.settings.clearStatsMessage,
                 confirmLabel: t.settings.clearStatsConfirm,
+                confirmIcon: IconTrash,
                 danger: true,
                 onConfirm: async () => {
                   await clearStats()
@@ -195,6 +198,7 @@ function AdvancedTab() {
               })
             }
           >
+            <IconTrash size={16} aria-hidden />
             {t.settings.clearStats}
           </button>
         </div>
@@ -221,6 +225,7 @@ function AdvancedTab() {
               )
             }}
           >
+            <IconExternal size={16} aria-hidden />
             {t.settings.openPrivacyPolicy}
           </a>
         </div>
@@ -249,6 +254,7 @@ function AdvancedTab() {
                 title: t.settings.resetAllTitle,
                 message: t.settings.resetAllMessage,
                 confirmLabel: t.settings.resetAll,
+                confirmIcon: IconRestore,
                 danger: true,
                 onConfirm: async () => {
                   await resetSettings()
@@ -257,10 +263,29 @@ function AdvancedTab() {
               })
             }
           >
+            <IconRestore size={16} aria-hidden />
             {t.settings.resetAll}
           </button>
         </div>
       </div>
+
+      <div className="bnt-divider" />
+
+      <section className="bnt-group" aria-label={t.settings.about}>
+        <div className="bnt-group-title">{t.settings.about}</div>
+        <div className="bnt-row" style={{ gap: 10, flexWrap: 'wrap' }}>
+          <a className="bnt-btn-ghost" href="https://github.com/mokeyjay/Tabfolio" target="_blank" rel="noopener noreferrer">
+            <IconGithub size={17} aria-hidden />
+            GitHub
+            <IconExternal size={14} aria-hidden />
+          </a>
+          <a className="bnt-btn-ghost" href="https://mok.moe" target="_blank" rel="noopener noreferrer">
+            <IconGlobal size={17} aria-hidden />
+            {t.settings.authorBlog}
+            <IconExternal size={14} aria-hidden />
+          </a>
+        </div>
+      </section>
     </>
   )
 }
