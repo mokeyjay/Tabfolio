@@ -39,6 +39,8 @@ export const en = {
     delete: 'Delete',
     reset: 'Reset',
     working: 'Working…',
+    moveWindow: 'Move window',
+    moveWindowHint: 'Drag the title bar, or focus it and use arrow keys. Hold Shift to move faster.',
     failed: (message: string) => `Something went wrong: ${message}`,
   },
   sidebar: {
@@ -210,7 +212,6 @@ export const en = {
   settings: {
     title: 'Settings',
     moveWindow: 'Move settings window',
-    moveWindowHint: 'Drag the title bar, or focus it and use arrow keys. Hold Shift to move faster.',
     tabAdvanced: 'Advanced',
     resetPage: 'Reset this page',
     resetPageTitle: (name: string) => `Reset ${name} settings`,

@@ -134,6 +134,7 @@ Then open http://localhost:5173/newtab.html . A regular web page has no `chrome.
 | `npm run watch` | Rebuild `dist/` whenever the code changes |
 | `npm run pack` | Build and package a zip into `release/` |
 | `npm run typecheck` | Run the type checker |
+| `npm test` | Run the tests |
 
 ## License
 

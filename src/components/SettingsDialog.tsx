@@ -14,9 +14,9 @@ import { clearStats } from '../state/statsStore'
 import { WallpaperSection } from './WallpaperSection'
 import { Switch } from './ui'
 import { Tabs } from './Tabs'
-import { IconClose, IconExternal, IconGithub, IconGlobal, IconRestore, IconTrash } from './icons'
+import { IconExternal, IconGithub, IconGlobal, IconRestore, IconTrash } from './icons'
 import { useDismiss } from '../hooks/useDismiss'
-import { useDraggableWindow } from '../hooks/useDraggableWindow'
+import { DraggableWindow } from './DraggableWindow'
 import { BackgroundDisplayTab, ContentDisplayTab, LayoutDisplayTab, ThemeDisplayTab } from './DisplaySettingsTabs'
 import { resolveLanguage, useMessages, type Messages } from '../i18n'
 import type { Language } from '../types'
@@ -300,9 +300,7 @@ export function SettingsDialog() {
     localStorage.setItem(TAB_KEY, id)
   }
   const { closing, dismiss: close } = useDismiss(() => setSettingsOpen(false), { escape: false })
-  const windowRef = useRef<HTMLDivElement>(null)
   const dialogRef = useRef<HTMLDivElement>(null)
-  const { position, dragging, handleProps } = useDraggableWindow(windowRef)
 
   useLayoutEffect(() => {
     const previousFocus = document.activeElement as HTMLElement | null
@@ -333,44 +331,26 @@ export function SettingsDialog() {
   }, [close, menu])
 
   return (
-    <div
-      ref={windowRef}
+    <DraggableWindow
       id="bnt-settings-window"
-      className={`bnt-settings-window${closing ? ' is-closing' : ''}${dragging ? ' is-dragging' : ''}`}
-      style={{ left: position.x, top: position.y }}
+      className="bnt-settings-window"
+      dialogClassName="bnt-dialog-tabbed"
+      dialogRef={dialogRef}
+      title={t.settings.title}
+      moveLabel={t.settings.moveWindow}
+      closing={closing}
+      onClose={close}
     >
-      <div
-        ref={dialogRef}
-        className="bnt-dialog bnt-dialog-tabbed bnt-glass"
-        role="dialog"
-        tabIndex={-1}
-        aria-label={t.settings.title}
-      >
-        <div className="bnt-settings-titlebar">
-          <button
-            type="button"
-            className="bnt-settings-drag-handle"
-            aria-label={t.settings.moveWindow}
-            title={t.settings.moveWindowHint}
-            {...handleProps}
-          >
-            <span>{t.settings.title}</span>
-          </button>
-          <button type="button" className="bnt-iconbtn" aria-label={t.common.close} onClick={close}>
-            <IconClose size={17} />
-          </button>
-        </div>
-        <div className="bnt-settings-tabs">
-          <Tabs value={tab} options={tabs(t).map((item) => ({ value: item.id, label: item.label }))} onChange={selectTab} />
-        </div>
-        <div className="bnt-dialog-body" key={tab}>
-          {tab === 'layout' && <LayoutDisplayTab />}
-          {tab === 'content' && <ContentDisplayTab />}
-          {tab === 'background' && <BackgroundTab />}
-          {tab === 'theme' && <ThemeDisplayTab />}
-          {tab === 'advanced' && <AdvancedTab />}
-        </div>
+      <div className="bnt-settings-tabs">
+        <Tabs value={tab} options={tabs(t).map((item) => ({ value: item.id, label: item.label }))} onChange={selectTab} />
       </div>
-    </div>
+      <div className="bnt-dialog-body" key={tab}>
+        {tab === 'layout' && <LayoutDisplayTab />}
+        {tab === 'content' && <ContentDisplayTab />}
+        {tab === 'background' && <BackgroundTab />}
+        {tab === 'theme' && <ThemeDisplayTab />}
+        {tab === 'advanced' && <AdvancedTab />}
+      </div>
+    </DraggableWindow>
   )
 }

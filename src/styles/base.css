@@ -632,9 +632,6 @@ svg {
 .bnt-settings-trigger {
   color: var(--bnt-text-dim);
 }
-.bnt-settings-trigger[aria-expanded='true'] {
-  color: var(--bnt-accent);
-}
 /* 鼠标打开窗口后的焦点恢复不画键盘环；后续键盘操作仍正常显示焦点。 */
 .bnt-settings-trigger[data-restored-focus]:focus-visible {
   outline: none;
@@ -1315,6 +1312,64 @@ svg {
   width: 620px;
 }
 
+/* 可拖动窗口：设置与新建弹窗共用同一套顶栏拖拽与边界限制 */
+.bnt-window {
+  position: fixed;
+  max-width: calc(100vw - 32px);
+}
+.bnt-window > .bnt-dialog {
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+  max-width: 100%;
+  max-height: min(86vh, calc(100dvh - 32px));
+}
+.bnt-window.is-closing > .bnt-dialog {
+  animation: bnt-pop-out 0.15s ease forwards;
+}
+.bnt-window-titlebar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+.bnt-window-drag-handle {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  padding: 16px 52px 14px 22px;
+  text-align: left;
+  color: var(--bnt-text);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  border-radius: var(--bnt-radius-panel) var(--bnt-radius-panel) 0 0;
+}
+.bnt-window-drag-handle:focus-visible {
+  outline-offset: -3px;
+}
+.bnt-window.is-dragging .bnt-window-drag-handle {
+  cursor: grabbing;
+}
+.bnt-window-close {
+  position: absolute;
+  inset-block: 0;
+  right: 12px;
+  margin-block: auto;
+}
+.bnt-window .bnt-dialog-body {
+  overscroll-behavior: contain;
+}
+.bnt-window-titlebar + .bnt-dialog-body {
+  padding-top: 4px;
+  padding-bottom: 22px;
+  animation: none;
+}
+
 /* 分 tab 的弹窗：头部固定，只有内容区滚动，滚动条待在圆角框里面 */
 .bnt-dialog-tabbed {
   padding: 0;
@@ -1325,7 +1380,6 @@ svg {
 }
 /* 设置窗口没有全屏遮罩，窗口之外的页面仍可点击和滚动。 */
 .bnt-settings-window {
-  position: fixed;
   z-index: 50;
   width: min(620px, calc(100vw - 32px));
   height: min(660px, calc(100dvh - 32px));
@@ -1343,33 +1397,6 @@ svg {
   backdrop-filter: blur(var(--bnt-card-blur)) saturate(var(--bnt-acrylic-saturation, 180%));
   -webkit-backdrop-filter: blur(var(--bnt-card-blur)) saturate(var(--bnt-acrylic-saturation, 180%));
 }
-.bnt-settings-window.is-closing > .bnt-dialog {
-  animation: bnt-pop-out 0.15s ease forwards;
-}
-.bnt-settings-titlebar {
-  display: flex;
-  align-items: center;
-  flex: none;
-  gap: 8px;
-  padding: 4px 12px 0;
-}
-.bnt-settings-drag-handle {
-  display: flex;
-  align-items: center;
-  flex: 1;
-  gap: 8px;
-  padding: 12px 4px;
-  text-align: left;
-  color: var(--bnt-text);
-  font-size: 16px;
-  font-weight: 600;
-  cursor: grab;
-  touch-action: none;
-  user-select: none;
-}
-.bnt-settings-window.is-dragging .bnt-settings-drag-handle {
-  cursor: grabbing;
-}
 .bnt-settings-tabs {
   flex: none;
   padding: 0 14px 12px;
@@ -1381,9 +1408,6 @@ svg {
 }
 .bnt-settings-tabs .bnt-tab {
   flex: 1;
-}
-.bnt-settings-window .bnt-dialog-body {
-  overscroll-behavior: contain;
 }
 .bnt-dialog-body {
   flex: 1;

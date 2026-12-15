@@ -34,6 +34,8 @@ export const zh: Messages = {
     delete: '删除',
     reset: '重置',
     working: '处理中…',
+    moveWindow: '移动窗口',
+    moveWindowHint: '拖动标题栏，或聚焦后按方向键移动；按住 Shift 可加快移动',
     failed: (message) => `操作失败：${message}`,
   },
   sidebar: {
@@ -205,7 +207,6 @@ export const zh: Messages = {
   settings: {
     title: '设置',
     moveWindow: '移动设置窗口',
-    moveWindowHint: '拖动标题栏，或聚焦后按方向键移动；按住 Shift 可加快移动',
     tabAdvanced: '高级',
     resetPage: '重置此页',
     resetPageTitle: (name) => `重置${name}设置`,

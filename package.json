@@ -1,7 +1,7 @@
 {
   "name": "tabfolio",
   "private": true,
-  "version": "1.1.0",
+  "version": "1.1.1",
   "type": "module",
   "description": "将浏览器书签以多种方式展示在新标签页的 Chrome/Edge 扩展",
   "license": "MIT",
@@ -16,7 +16,8 @@
     "test:drop": "node --test scripts/test-bookmark-drop.mjs",
     "test:folder-picker": "node --test scripts/test-folder-picker.mjs",
     "icons": "node scripts/gen-icons.mjs",
-    "showcase": "node scripts/showcase.mjs"
+    "showcase": "node scripts/showcase.mjs",
+    "test": "node --test scripts/test-*.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

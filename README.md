@@ -127,6 +127,7 @@ npm run dev
 | `npm run watch` | 监听代码变化，自动重新构建 `dist/` |
 | `npm run pack` | 构建并打包成 zip，输出到 `release/` |
 | `npm run typecheck` | 类型检查 |
+| `npm test` | 运行测试 |
 
 ## 许可
 

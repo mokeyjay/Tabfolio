@@ -1,0 +1,43 @@
+name: Release
+
+# 推送 v1.2.3 形式的 tag 时，构建扩展 zip 并发布到 GitHub Release
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Check tag matches version
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if [ "${GITHUB_REF_NAME}" != "v${version}" ]; then
+            echo "::error::tag ${GITHUB_REF_NAME} 与 package.json 版本 v${version} 不一致"
+            exit 1
+          fi
+
+      - run: npm ci
+      - run: npm test
+      - run: npm run pack
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          zip_file=$(ls release/*.zip)
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "$zip_file" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "$zip_file" --title "$GITHUB_REF_NAME" --generate-notes --verify-tag
+          fi

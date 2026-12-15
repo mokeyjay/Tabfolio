@@ -138,14 +138,6 @@ export function ContextMenu() {
 
       {isFolder && (
         <>
-          <button type="button" className="bnt-menu-item" onClick={run(() => setNewBookmarkParent(node))}>
-            <IconAdd size={16} />
-            {t.bookmark.create}
-          </button>
-          <button type="button" className="bnt-menu-item" onClick={run(() => setNewFolderParent(node))}>
-            <IconFolderAdd size={16} />
-            {t.folder.create}
-          </button>
           <button type="button" className="bnt-menu-item" onClick={run(openAllIn)}>
             <IconExternal size={16} />
             {t.menu.openAll}
@@ -167,6 +159,15 @@ export function ContextMenu() {
             {isPinnedFolder ? <IconUnpin size={16} /> : <IconPinOutline size={16} />}
             {isPinnedFolder ? t.menu.unpin : t.menu.pin}
             <span className="bnt-menu-shortcut">{t.menu.pinHint}</span>
+          </button>
+          <div className="bnt-menu-sep" />
+          <button type="button" className="bnt-menu-item" onClick={run(() => setNewBookmarkParent(node))}>
+            <IconAdd size={16} />
+            {t.bookmark.create}
+          </button>
+          <button type="button" className="bnt-menu-item" onClick={run(() => setNewFolderParent(node))}>
+            <IconFolderAdd size={16} />
+            {t.folder.create}
           </button>
           {canEditNode(node) && <div className="bnt-menu-sep" />}
         </>

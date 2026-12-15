@@ -7,6 +7,7 @@ import { ensureScheme, isValidUrl } from '../utils/url'
 import { useDismiss } from '../hooks/useDismiss'
 import { useModalA11y } from '../hooks/useModalA11y'
 import { useMessages } from '../i18n'
+import { DraggableWindow } from './DraggableWindow'
 import { Field } from './ui'
 import { FolderPicker } from './FolderPicker'
 import { IconAdd, IconClose, IconFolderAdd } from './icons'
@@ -35,7 +36,7 @@ export function CreateBookmarkDialog({
   const [error, setError] = useState<string | null>(null)
   const saving = useRef(false)
   const overlayRef = useRef<HTMLDivElement>(null)
-  const dialogRef = useRef<HTMLFormElement>(null)
+  const dialogRef = useRef<HTMLDivElement>(null)
   const { closing, dismiss } = useDismiss(onClose, { escape: !busy })
   useModalA11y(overlayRef, dialogRef)
   const canCreate = !!title.trim() && !!parentId && (isFolder || !!url.trim())
@@ -73,69 +74,64 @@ export function CreateBookmarkDialog({
       className={`bnt-overlay${closing ? ' is-closing' : ''}`}
       onMouseDown={busy ? undefined : dismiss}
     >
-      <form
-        ref={dialogRef}
-        className="bnt-dialog bnt-dialog-sm bnt-glass"
-        role="dialog"
-        aria-modal="true"
-        tabIndex={-1}
-        aria-label={heading}
-        style={{ maxWidth: 'calc(100vw - 32px)' }}
-        onMouseDown={(event) => event.stopPropagation()}
-        onSubmit={(event) => { event.preventDefault(); void create() }}
+      <DraggableWindow
+        dialogRef={dialogRef}
+        dialogClassName="bnt-dialog-sm"
+        title={heading}
+        modal
+        closeDisabled={busy}
+        onClose={dismiss}
       >
-        <div className="bnt-dialog-head">
-          <div className="bnt-dialog-title">{heading}</div>
-          <span className="bnt-spacer" />
-          <button type="button" className="bnt-iconbtn" disabled={busy} aria-label={t.common.close} onClick={dismiss}>
-            <IconClose size={15} />
-          </button>
-        </div>
-        <Field label={t.edit.name}>
-          <input
-            className="bnt-input"
-            value={title}
-            placeholder={isFolder ? t.folder.namePlaceholder : t.bookmark.namePlaceholder}
-            autoFocus
-            required
-            disabled={busy}
-            onChange={(event) => setTitle(event.target.value)}
-          />
-        </Field>
-        {!isFolder && (
-          <Field label={t.edit.url}>
+        <form
+          className="bnt-dialog-body"
+          onSubmit={(event) => { event.preventDefault(); void create() }}
+        >
+          <Field label={t.edit.name}>
             <input
               className="bnt-input"
-              value={url}
-              inputMode="url"
-              placeholder={t.bookmark.urlPlaceholder}
+              value={title}
+              placeholder={isFolder ? t.folder.namePlaceholder : t.bookmark.namePlaceholder}
+              autoFocus
               required
               disabled={busy}
-              onChange={(event) => { setUrl(event.target.value); setError(null) }}
+              onChange={(event) => setTitle(event.target.value)}
             />
           </Field>
-        )}
-        <FolderPicker
-          label={t.edit.parentFolder}
-          value={parentId}
-          disabled={busy}
-          onChange={setParentId}
-          folders={folders}
-        />
-        {isFolder && <div className="bnt-hint">{t.edit.emojiHint}</div>}
-        {error && <div className="bnt-error" role="alert">{error}</div>}
-        <div className="bnt-dialog-foot">
-          <span className="bnt-spacer" />
-          <button type="button" className="bnt-btn-ghost" disabled={busy} onClick={dismiss}>
-            <IconClose size={16} aria-hidden />
-            {t.common.cancel}
-          </button>
-          <button type="submit" className="bnt-btn bnt-btn-primary bnt-btn-lg" disabled={busy || closing || !canCreate}>
-            {isFolder ? <IconFolderAdd size={16} aria-hidden /> : <IconAdd size={16} aria-hidden />}
-            {busy ? t.common.working : t.folder.createConfirm}
-          </button>
-        </div>
-      </form>
+          {!isFolder && (
+            <Field label={t.edit.url}>
+              <input
+                className="bnt-input"
+                value={url}
+                inputMode="url"
+                placeholder={t.bookmark.urlPlaceholder}
+                required
+                disabled={busy}
+                onChange={(event) => { setUrl(event.target.value); setError(null) }}
+              />
+            </Field>
+          )}
+          <FolderPicker
+            label={t.edit.parentFolder}
+            value={parentId}
+            disabled={busy}
+            onChange={setParentId}
+            folders={folders}
+          />
+          {isFolder && <div className="bnt-hint">{t.edit.emojiHint}</div>}
+          {error && <div className="bnt-error" role="alert">{error}</div>}
+          <div className="bnt-dialog-foot">
+            <span className="bnt-spacer" />
+            <button type="button" className="bnt-btn-ghost" disabled={busy} onClick={dismiss}>
+              <IconClose size={16} aria-hidden />
+              {t.common.cancel}
+            </button>
+            <button type="submit" className="bnt-btn bnt-btn-primary bnt-btn-lg" disabled={busy || closing || !canCreate}>
+              {isFolder ? <IconFolderAdd size={16} aria-hidden /> : <IconAdd size={16} aria-hidden />}
+              {busy ? t.common.working : t.folder.createConfirm}
+            </button>
+          </div>
+        </form>
+      </DraggableWindow>
     </div>
   )
 }
