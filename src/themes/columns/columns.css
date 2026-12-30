@@ -319,7 +319,8 @@
   color: var(--bnt-text);
   cursor: pointer;
   user-select: none;
-  transition: color 0.13s ease, background 0.13s ease, opacity 0.13s ease;
+  /* 透明度不做过渡：泊入结束时本体要立刻接替浮层，否则会闪一下 */
+  transition: color 0.13s ease, background 0.13s ease;
 }
 .bnt-columns-row:hover {
   background: var(--bnt-surface-hover);
@@ -330,6 +331,21 @@
 }
 .bnt-columns-row.is-dragging {
   opacity: 0.24;
+}
+/* 列里的行没有底色，拖起来要补上实色底，免得和下面的文字叠在一起；选中的目录保留主色底 */
+.bnt-columns-row.is-overlay {
+  cursor: grabbing;
+  /* 实色底和列面同色，深色下投影又不明显，靠一圈描边勾出边界 */
+  box-shadow: 0 0 0 1px var(--bnt-glass-border), var(--bnt-shadow-float);
+}
+.bnt-columns-row.is-overlay:not(.is-selected) {
+  background-color: rgb(var(--bnt-columns-sheet));
+}
+.is-dropping .bnt-columns-row.is-overlay {
+  box-shadow: none;
+}
+.is-dropping .bnt-columns-row.is-overlay:not(.is-selected) {
+  background-color: transparent;
 }
 .bnt-columns-row.is-drop-before::before,
 .bnt-columns-row.is-drop-after::after {

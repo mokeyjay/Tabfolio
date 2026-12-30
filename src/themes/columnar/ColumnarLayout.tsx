@@ -1,8 +1,10 @@
 import {
+  forwardRef,
   useEffect,
   useMemo,
   useRef,
   useState,
+  type HTMLAttributes,
 } from 'react'
 import { useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
@@ -150,8 +152,35 @@ function ColumnarSearch() {
   )
 }
 
+/** 一行书签的外观，列表本体和拖拽浮层共用 */
+const ColumnarRowSurface = forwardRef<
+  HTMLDivElement,
+  HTMLAttributes<HTMLDivElement> & { node: BookmarkNode }
+>(function ColumnarRowSurface({ node, className = '', ...props }, ref) {
+  const { settings, meta } = useApp()
+  const { label } = splitLeadingEmoji(node.title)
+  return (
+    <div
+      title={`${label || node.title}\n${node.url ?? ''}`}
+      {...props}
+      ref={ref}
+      className={`bnt-columnar-row${className}`}
+    >
+      <BookmarkIcon node={node} meta={meta[node.key]} size={18} />
+      <span className="bnt-columnar-row-title">{label || node.title}</span>
+      {settings.display.showDomain && node.url && (
+        <span className="bnt-columnar-domain">{displayDomain(node.url)}</span>
+      )}
+    </div>
+  )
+})
+
+export function ColumnarDragPreview({ node }: { node: BookmarkNode }) {
+  return <ColumnarRowSurface node={node} className=" is-overlay" />
+}
+
 function ColumnarRow({ node }: { node: BookmarkNode }) {
-  const { settings, meta, open, openMenu } = useApp()
+  const { open, openMenu } = useApp()
   const { activeNode, justDragged } = useDrag()
   const { attributes, listeners, setNodeRef, transform, transition, isDragging, isOver } =
     useSortable({ id: node.id, data: { kind: 'node', node } })
@@ -163,18 +192,17 @@ function ColumnarRow({ node }: { node: BookmarkNode }) {
         ? ' is-drop-after'
         : ' is-drop-before'
       : ''
-  const { label } = splitLeadingEmoji(node.title)
 
   return (
-    <div
+    <ColumnarRowSurface
+      node={node}
       ref={setNodeRef}
       style={transform ? { transform: CSS.Translate.toString(transform), transition } : undefined}
-      className={`bnt-columnar-row${isDragging ? ' is-dragging' : ''}${dropClass}`}
+      className={`${isDragging ? ' is-dragging' : ''}${dropClass}`}
       {...attributes}
       {...listeners}
       role="link"
       tabIndex={0}
-      title={`${label || node.title}\n${node.url ?? ''}`}
       onClick={() => {
         if (!justDragged()) open(node)
       }}
@@ -189,13 +217,7 @@ function ColumnarRow({ node }: { node: BookmarkNode }) {
         open(node)
       }}
       onContextMenu={(event) => openMenu(event, node)}
-    >
-      <BookmarkIcon node={node} meta={meta[node.key]} size={18} />
-      <span className="bnt-columnar-row-title">{label || node.title}</span>
-      {settings.display.showDomain && node.url && (
-        <span className="bnt-columnar-domain">{displayDomain(node.url)}</span>
-      )}
-    </div>
+    />
   )
 }
 

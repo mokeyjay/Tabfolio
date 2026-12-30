@@ -1,5 +1,5 @@
 import type { ThemeDefinition, ThemeOptionValue } from '../types'
-import { THEME_BACKGROUNDS } from '../backgrounds'
+import { MIST_BACKGROUND } from '../backgrounds'
 import { DEFAULT_FOLDER_SETTING } from '../../state/settingsSchema'
 import { Sidebar } from '../../components/Sidebar'
 import { ContentArea } from '../../components/ContentArea'
@@ -45,7 +45,7 @@ export const glassTheme: ThemeDefinition = {
    * 系统那支蓝。卡片染色一律不开 —— 毛玻璃已经把壁纸的颜色透上来了，再叠一层图标色只会脏。
    */
   recommends: {
-    background: THEME_BACKGROUNDS.glass,
+    background: MIST_BACKGROUND,
     radius: 16,
     shadow: 100,
     accent: '#0071e3',

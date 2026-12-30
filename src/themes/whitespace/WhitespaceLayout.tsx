@@ -1,4 +1,12 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import {
+  forwardRef,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type HTMLAttributes,
+} from 'react'
 import { useDroppable } from '@dnd-kit/core'
 import { rectSortingStrategy, useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
@@ -193,20 +201,72 @@ function FolderDropZone({ node }: { node: BookmarkNode }) {
   )
 }
 
+type SurfaceProps = HTMLAttributes<HTMLDivElement> & { node: BookmarkNode }
+
+/** 子目录链接的外观，列表本体和拖拽浮层共用 */
+const FolderLinkSurface = forwardRef<HTMLDivElement, SurfaceProps>(function FolderLinkSurface(
+  { node, className = '', children, ...props },
+  ref,
+) {
+  const { meta } = useApp()
+  const { label } = splitLeadingEmoji(node.title)
+  return (
+    <div {...props} ref={ref} className={`bnt-whitespace-folder${className}`}>
+      <BookmarkIcon node={node} meta={meta[node.key]} size={15} />
+      <span>{label || node.title}</span>
+      <small>{node.count}</small>
+      {children}
+    </div>
+  )
+})
+
+/** 一行书签的外观，列表本体和拖拽浮层共用 */
+const BookmarkRowSurface = forwardRef<HTMLDivElement, SurfaceProps>(function BookmarkRowSurface(
+  { node, className = '', ...props },
+  ref,
+) {
+  const { settings, meta } = useApp()
+  const { label } = splitLeadingEmoji(node.title)
+  // 有图标时复用卡片染色的主色提取；无图标时回到框架级主要颜色。
+  const tint = useCardTint(node, meta[node.key], true, hexToRgb(settings.theme.accent))
+  return (
+    <div
+      title={`${label || node.title}\n${node.url}`}
+      {...props}
+      ref={ref}
+      className={`bnt-whitespace-row${className}`}
+    >
+      <span
+        className="bnt-whitespace-dot"
+        style={{ background: tint ? `rgb(${tint})` : settings.theme.accent }}
+      />
+      <span className="bnt-whitespace-row-title">{label || node.title}</span>
+      {settings.display.showDomain && node.url && (
+        <span className="bnt-whitespace-domain">{displayDomain(node.url)}</span>
+      )}
+    </div>
+  )
+})
+
+export function WhitespaceDragPreview({ node }: { node: BookmarkNode }) {
+  const Surface = node.url ? BookmarkRowSurface : FolderLinkSurface
+  return <Surface node={node} className=" is-overlay" />
+}
+
 function FolderLink({ node }: { node: BookmarkNode }) {
-  const { selectFolder, openMenu, meta } = useApp()
+  const { selectFolder, openMenu } = useApp()
   const { justDragged } = useDrag()
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: node.id,
     data: { kind: 'node', node },
   })
-  const { label } = splitLeadingEmoji(node.title)
 
   return (
-    <div
+    <FolderLinkSurface
+      node={node}
       ref={setNodeRef}
       style={transform ? { transform: CSS.Translate.toString(transform), transition } : undefined}
-      className={`bnt-whitespace-folder${isDragging ? ' is-dragging' : ''}`}
+      className={isDragging ? ' is-dragging' : ''}
       {...attributes}
       {...listeners}
       role="button"
@@ -221,22 +281,19 @@ function FolderLink({ node }: { node: BookmarkNode }) {
       }}
       onContextMenu={(event) => openMenu(event, node)}
     >
-      <BookmarkIcon node={node} meta={meta[node.key]} size={15} />
-      <span>{label || node.title}</span>
-      <small>{node.count}</small>
       <FolderDropZone node={node} />
-    </div>
+    </FolderLinkSurface>
   )
 }
 
 function BookmarkRow({ node }: { node: BookmarkNode }) {
-  const { settings, meta, open, openMenu } = useApp()
+  const { open, openMenu } = useApp()
   const { activeNode, justDragged } = useDrag()
+  const skipEntryAnimation = useRef(false)
+  // 同 BookmarkCard：DOM 重排会重播入场动画，参与过拖拽后就停用它，避免松手时闪一下。
+  if (activeNode) skipEntryAnimation.current = true
   const { attributes, listeners, setNodeRef, transform, transition, isDragging, isOver } =
     useSortable({ id: node.id, data: { kind: 'node', node } })
-  const { label } = splitLeadingEmoji(node.title)
-  // 有图标时复用卡片染色的主色提取；无图标时回到框架级主要颜色。
-  const tint = useCardTint(node, meta[node.key], true, hexToRgb(settings.theme.accent))
   const insertAfter =
     !!activeNode && activeNode.parentId === node.parentId && activeNode.index < node.index
   const dropClass =
@@ -247,15 +304,18 @@ function BookmarkRow({ node }: { node: BookmarkNode }) {
       : ''
 
   return (
-    <div
+    <BookmarkRowSurface
+      node={node}
       ref={setNodeRef}
-      style={transform ? { transform: CSS.Translate.toString(transform), transition } : undefined}
-      className={`bnt-whitespace-row${isDragging ? ' is-dragging' : ''}${dropClass}`}
+      style={{
+        ...(transform ? { transform: CSS.Translate.toString(transform), transition } : {}),
+        ...(skipEntryAnimation.current ? { animation: 'none' } : {}),
+      }}
+      className={`${isDragging ? ' is-dragging' : ''}${dropClass}`}
       {...attributes}
       {...listeners}
       role="link"
       tabIndex={0}
-      title={`${label || node.title}\n${node.url}`}
       onClick={(event) => {
         if (!justDragged()) open(node, event.metaKey || event.ctrlKey)
       }}
@@ -271,16 +331,7 @@ function BookmarkRow({ node }: { node: BookmarkNode }) {
         open(node)
       }}
       onContextMenu={(event) => openMenu(event, node)}
-    >
-      <span
-        className="bnt-whitespace-dot"
-        style={{ background: tint ? `rgb(${tint})` : settings.theme.accent }}
-      />
-      <span className="bnt-whitespace-row-title">{label || node.title}</span>
-      {settings.display.showDomain && node.url && (
-        <span className="bnt-whitespace-domain">{displayDomain(node.url)}</span>
-      )}
-    </div>
+    />
   )
 }
 

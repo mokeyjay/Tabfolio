@@ -258,13 +258,26 @@ button.bnt-columnar-section-name:hover,
   cursor: pointer;
   user-select: none;
   touch-action: manipulation;
-  transition: background 0.13s ease, opacity 0.13s ease;
+  /* 透明度不做过渡：泊入结束时本体要立刻接替浮层，否则会闪一下 */
+  transition: background 0.13s ease;
 }
 .bnt-columnar-row:hover {
   background: var(--bnt-card-bg-hover);
 }
 .bnt-columnar-row.is-dragging {
   opacity: 0.28;
+}
+/* 浮层的外框已经是整行的尺寸，不用再向两侧外扩；补上实色底，免得和下面的文字叠在一起 */
+.bnt-columnar-row.is-overlay {
+  width: 100%;
+  margin: 0;
+  cursor: grabbing;
+  background-color: rgb(var(--bnt-columnar-sheet));
+  box-shadow: var(--bnt-shadow-float);
+}
+.is-dropping .bnt-columnar-row.is-overlay {
+  background-color: transparent;
+  box-shadow: none;
 }
 .bnt-columnar-row.is-drop-before::before,
 .bnt-columnar-row.is-drop-after::after {

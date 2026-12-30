@@ -1,6 +1,6 @@
 import type { ThemeDefinition, ThemeOptionValue } from '../types'
 import { THEME_BACKGROUNDS } from '../backgrounds'
-import { ColumnarLayout } from './ColumnarLayout'
+import { ColumnarDragPreview, ColumnarLayout } from './ColumnarLayout'
 import './columnar.css'
 
 type Tone = { ground: string; sheet: string; ink: string }
@@ -105,4 +105,5 @@ export const columnarTheme: ThemeDefinition = {
     }
   },
   Layout: ColumnarLayout,
+  DragPreview: ColumnarDragPreview,
 }

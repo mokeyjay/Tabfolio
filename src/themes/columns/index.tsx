@@ -1,6 +1,6 @@
 import type { ThemeDefinition, ThemeOptionValue } from '../types'
 import { THEME_BACKGROUNDS } from '../backgrounds'
-import { ColumnsLayout } from './ColumnsLayout'
+import { ColumnsDragPreview, ColumnsLayout } from './ColumnsLayout'
 import './columns.css'
 
 type Tone = { ground: string; sheet: string; ink: string }
@@ -96,4 +96,5 @@ export const columnsTheme: ThemeDefinition = {
     }
   },
   Layout: ColumnsLayout,
+  DragPreview: ColumnsDragPreview,
 }

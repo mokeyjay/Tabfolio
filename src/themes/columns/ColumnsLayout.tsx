@@ -1,9 +1,11 @@
 import {
+  forwardRef,
   useEffect,
   useMemo,
   useRef,
   useState,
   type CSSProperties,
+  type HTMLAttributes,
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
 } from 'react'
@@ -212,13 +214,48 @@ function FolderDropTarget({ node }: { node: BookmarkNode }) {
   )
 }
 
+/** 列里一行的外观，列表本体和拖拽浮层共用 */
+const ColumnRowSurface = forwardRef<
+  HTMLDivElement,
+  HTMLAttributes<HTMLDivElement> & { node: BookmarkNode; selected: boolean }
+>(function ColumnRowSurface({ node, selected, className = '', children, ...props }, ref) {
+  const { settings, meta } = useApp()
+  const folder = !node.url
+  const { label } = splitLeadingEmoji(node.title)
+  return (
+    <div
+      title={folder ? label || node.title : `${label || node.title}\n${node.url}`}
+      {...props}
+      ref={ref}
+      role={folder ? 'button' : 'link'}
+      className={`bnt-columns-row${selected ? ' is-selected' : ''}${className}`}
+    >
+      <BookmarkIcon node={node} meta={meta[node.key]} size={20} folderOpen={folder && selected} />
+      <span className="bnt-columns-row-title">{label || node.title}</span>
+      {folder ? (
+        <IconChevronRight size={16} />
+      ) : settings.display.showDomain && node.url ? (
+        <span className="bnt-columns-domain">{displayDomain(node.url)}</span>
+      ) : null}
+      {children}
+    </div>
+  )
+})
+
+export function ColumnsDragPreview({ node }: { node: BookmarkNode }) {
+  const { currentFolder, query } = useApp()
+  // 与列里的高亮保持一致：当前目录及其祖先是选中态，搜索结果里没有选中态
+  const selected =
+    !node.url && !query.trim() && !!currentFolder && `${currentFolder.path}/`.startsWith(`${node.path}/`)
+  return <ColumnRowSurface node={node} selected={selected} className=" is-overlay" />
+}
+
 function ColumnRow({ node, selected }: { node: BookmarkNode; selected: boolean }) {
-  const { settings, meta, selectFolder, open, openMenu } = useApp()
+  const { selectFolder, open, openMenu } = useApp()
   const { activeNode, justDragged } = useDrag()
   const { attributes, listeners, setNodeRef, transform, transition, isDragging, isOver } =
     useSortable({ id: node.id, data: { kind: 'node', node } })
   const folder = !node.url
-  const { label } = splitLeadingEmoji(node.title)
   const insertAfter =
     !!activeNode && activeNode.parentId === node.parentId && activeNode.index < node.index
   const dropClass =
@@ -234,18 +271,16 @@ function ColumnRow({ node, selected }: { node: BookmarkNode; selected: boolean }
   }
 
   return (
-    <div
+    <ColumnRowSurface
+      node={node}
+      selected={selected}
       ref={setNodeRef}
       style={transform ? { transform: CSS.Translate.toString(transform), transition } : undefined}
-      className={`bnt-columns-row${selected ? ' is-selected' : ''}${
-        isDragging ? ' is-dragging' : ''
-      }${dropClass}`}
+      className={`${isDragging ? ' is-dragging' : ''}${dropClass}`}
       {...attributes}
       {...listeners}
-      role={folder ? 'button' : 'link'}
       tabIndex={0}
       aria-current={selected ? 'true' : undefined}
-      title={folder ? label || node.title : `${label || node.title}\n${node.url}`}
       onClick={() => {
         if (!justDragged()) activate()
       }}
@@ -262,15 +297,8 @@ function ColumnRow({ node, selected }: { node: BookmarkNode; selected: boolean }
       }}
       onContextMenu={(event) => openMenu(event, node)}
     >
-      <BookmarkIcon node={node} meta={meta[node.key]} size={20} folderOpen={folder && selected} />
-      <span className="bnt-columns-row-title">{label || node.title}</span>
-      {folder ? (
-        <IconChevronRight size={16} />
-      ) : settings.display.showDomain && node.url ? (
-        <span className="bnt-columns-domain">{displayDomain(node.url)}</span>
-      ) : null}
       {folder && <FolderDropTarget node={node} />}
-    </div>
+    </ColumnRowSurface>
   )
 }
 

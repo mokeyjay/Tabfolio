@@ -1,6 +1,6 @@
 import type { ComponentType } from 'react'
 import type { Messages } from '../i18n/en'
-import type { FolderDisplaySetting, PresetWallpaper, Settings } from '../types'
+import type { BookmarkNode, FolderDisplaySetting, PresetWallpaper, Settings } from '../types'
 
 /** 文案不写死在主题里，渲染时按当前语言取 */
 type Label = (t: Messages) => string
@@ -91,6 +91,11 @@ export interface ThemeDefinition {
   /** 主题自己的配置项 -> 挂到 :root 上的 CSS 变量 */
   vars(options: Record<string, ThemeOptionValue>): Record<string, string>
   Layout: ComponentType
+  /**
+   * 拖拽时跟着指针走的那一份外观。骨架没有用通用书签卡片的主题必须提供，
+   * 否则拖起来的东西和列表里的对不上；不提供时使用通用卡片。
+   */
+  DragPreview?: ComponentType<{ node: BookmarkNode }>
 }
 
 /** 未声明即支持，保证新增能力时旧主题不会被意外禁用。 */

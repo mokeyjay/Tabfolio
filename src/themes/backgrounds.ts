@@ -5,11 +5,27 @@ function background(theme: string, name: string, order: number, css: string): Pr
   return { id: `theme-${theme}`, kind: 'preset', name, parentId: null, order, css }
 }
 
+/** 蓝雾：新安装时的默认壁纸，同时是默认主题（毛玻璃）的推荐背景。 */
+export const MIST_BACKGROUND: PresetWallpaper = {
+  id: 'mist',
+  kind: 'preset',
+  name: '蓝雾',
+  parentId: null,
+  order: 0,
+  css: 'radial-gradient(120% 100% at 20% 10%,#dfeafc 0%,#c6dbf6 45%,#a9c8ef 100%)',
+}
+
+/** 晨曦：亚克力主题的推荐背景。 */
+export const DAWN_BACKGROUND: PresetWallpaper = {
+  id: 'dawn',
+  kind: 'preset',
+  name: '晨曦',
+  parentId: null,
+  order: 1,
+  css: 'radial-gradient(120% 100% at 80% 0%,#ffe9d9 0%,#e4dcf5 48%,#c9d8f5 100%)',
+}
+
 export const THEME_BACKGROUNDS = {
-  glass: background('glass', '流光蓝', 7,
-    'radial-gradient(ellipse at 15% 15%,#edf5ff 0%,transparent 55%),radial-gradient(ellipse at 85% 80%,#c4b8ea 0%,transparent 60%),linear-gradient(135deg,#bfd8f5,#a9c9eb)'),
-  acrylic: background('acrylic', '极光', 8,
-    'radial-gradient(ellipse at 80% 15%,#c9bcf4 0%,transparent 55%),radial-gradient(ellipse at 15% 85%,#9fdedc 0%,transparent 60%),linear-gradient(145deg,#c4d7f3,#89aede)'),
   paper: background('paper', '暖纸', 9,
     'radial-gradient(ellipse at 30% 0%,#fffaf0 0%,transparent 70%),linear-gradient(150deg,#f2ecdf,#e2d7c5)'),
   whitespace: background('whitespace', '晨白', 10,

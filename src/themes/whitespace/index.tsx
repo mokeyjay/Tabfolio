@@ -1,6 +1,6 @@
 import type { ThemeDefinition, ThemeOptionValue } from '../types'
 import { THEME_BACKGROUNDS } from '../backgrounds'
-import { WhitespaceLayout } from './WhitespaceLayout'
+import { WhitespaceDragPreview, WhitespaceLayout } from './WhitespaceLayout'
 import './whitespace.css'
 
 /** 一档留白底色：页面兜底色、浮层面色、文字墨色。 */
@@ -93,4 +93,5 @@ export const whitespaceTheme: ThemeDefinition = {
     }
   },
   Layout: WhitespaceLayout,
+  DragPreview: WhitespaceDragPreview,
 }

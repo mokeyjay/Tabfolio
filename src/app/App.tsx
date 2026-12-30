@@ -43,7 +43,7 @@ export function App() {
     <>
       <Background settings={settings} />
       {ready ? (
-        <DragProvider>
+        <DragProvider Preview={theme.DragPreview}>
           <Layout />
         </DragProvider>
       ) : (

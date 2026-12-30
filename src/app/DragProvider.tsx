@@ -1,13 +1,24 @@
-import { createContext, useCallback, useContext, useId, useRef, useState, type ReactNode } from 'react'
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useId,
+  useRef,
+  useState,
+  type ComponentType,
+  type ReactNode,
+} from 'react'
 import {
   DndContext,
   DragOverlay,
   PointerSensor,
+  defaultDropAnimationSideEffects,
   useDroppable,
   useSensor,
   useSensors,
   type DragEndEvent,
   type DragStartEvent,
+  type DropAnimation,
 } from '@dnd-kit/core'
 import type { BookmarkNode } from '../types'
 import { BookmarkCardSurface } from '../components/BookmarkCardSurface'
@@ -67,7 +78,31 @@ export function IntoZone({
   )
 }
 
-export function DragProvider({ children }: { children: ReactNode }) {
+/**
+ * 泊入动画：位移由 dnd-kit 负责，浮层自身的倾斜、投影、底色则靠 is-dropping 这个类
+ * 用 CSS 过渡回到静止样式。时长和缓动要与 base.css 里 --bnt-drop-motion 保持一致。
+ */
+const DROP_ANIMATION: DropAnimation = {
+  duration: 250,
+  easing: 'ease',
+  sideEffects: defaultDropAnimationSideEffects({
+    styles: { active: { opacity: '0' } },
+    className: { dragOverlay: 'is-dropping' },
+  }),
+}
+
+function CardPreview({ node }: { node: BookmarkNode }) {
+  return <BookmarkCardSurface node={node} className="is-overlay" />
+}
+
+export function DragProvider({
+  Preview = CardPreview,
+  children,
+}: {
+  /** 当前主题的拖拽外观，不传时使用通用书签卡片 */
+  Preview?: ComponentType<{ node: BookmarkNode }>
+  children: ReactNode
+}) {
   const t = useMessages()
   const { showToast } = useApp()
   const [activeNode, setActiveNode] = useState<BookmarkNode | null>(null)
@@ -120,10 +155,14 @@ export function DragProvider({ children }: { children: ReactNode }) {
         onDragCancel={finish}
       >
         {children}
-        {/* 使用 dnd-kit 自带的泊入动画；保存和树刷新已由 cancelDrop 等待完成。 */}
-        <DragOverlay>
+        {/* 保存和树刷新已由 cancelDrop 等待完成，这里直接泊入最终位置。 */}
+        <DragOverlay className="bnt-drag-overlay" dropAnimation={DROP_ANIMATION}>
           {activeNode && (
-            <BookmarkCardSurface node={activeNode} className="is-overlay" />
+            // dnd-kit 按第一个子元素的外接矩形算落点。外观套在这一层里面，
+            // 主题就能随意倾斜或放大它，而不会让落点跟着偏。
+            <div aria-hidden>
+              <Preview node={activeNode} />
+            </div>
           )}
         </DragOverlay>
       </DndContext>

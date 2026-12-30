@@ -1,6 +1,6 @@
 import type { FolderDisplaySetting, Settings, Wallpaper } from '../types'
 import { pack, unpack, type Versioned } from './versioning'
-import { THEME_BACKGROUNDS } from '../themes/backgrounds'
+import { DAWN_BACKGROUND, MIST_BACKGROUND, THEME_BACKGROUNDS } from '../themes/backgrounds'
 
 /**
  * 设置的持久化结构版本。同步的那一半(`settings`)和本机的那一半(`backgroundLocal`)
@@ -27,13 +27,15 @@ export const ACCENT_PRESETS = [
 ]
 
 export const PRESET_WALLPAPERS: Wallpaper[] = [
-  { id: 'mist', kind: 'preset', name: '蓝雾', parentId: null, order: 0, css: 'radial-gradient(120% 100% at 20% 10%,#dfeafc 0%,#c6dbf6 45%,#a9c8ef 100%)' },
-  { id: 'dawn', kind: 'preset', name: '晨曦', parentId: null, order: 1, css: 'radial-gradient(120% 100% at 80% 0%,#ffe9d9 0%,#e4dcf5 48%,#c9d8f5 100%)' },
+  MIST_BACKGROUND,
+  DAWN_BACKGROUND,
   { id: 'mint', kind: 'preset', name: '薄荷', parentId: null, order: 2, css: 'radial-gradient(120% 100% at 30% 90%,#d8f2ea 0%,#c2e4ef 50%,#aecdf0 100%)' },
   { id: 'dusk', kind: 'preset', name: '暮色', parentId: null, order: 3, css: 'radial-gradient(120% 100% at 70% 20%,#cfd8f2 0%,#b3bfe6 45%,#8f9fd6 100%)' },
   { id: 'sand', kind: 'preset', name: '沙丘', parentId: null, order: 4, css: 'radial-gradient(120% 100% at 20% 20%,#f6ecdd 0%,#e8dcc9 50%,#d5c8b6 100%)' },
   { id: 'ink', kind: 'preset', name: '墨蓝', parentId: null, order: 5, css: 'radial-gradient(120% 100% at 60% 10%,#bfd2ee 0%,#93aede 50%,#6b8ac9 100%)' },
   { id: 'paper', kind: 'preset', name: '素纸', parentId: null, order: 6, css: 'linear-gradient(180deg,#f7f8fa 0%,#eceef2 100%)' },
+  { id: 'theme-glass', kind: 'preset', name: '流光蓝', parentId: null, order: 7, css: 'radial-gradient(ellipse at 15% 15%,#edf5ff 0%,transparent 55%),radial-gradient(ellipse at 85% 80%,#c4b8ea 0%,transparent 60%),linear-gradient(135deg,#bfd8f5,#a9c9eb)' },
+  { id: 'theme-acrylic', kind: 'preset', name: '极光', parentId: null, order: 8, css: 'radial-gradient(ellipse at 80% 15%,#c9bcf4 0%,transparent 55%),radial-gradient(ellipse at 15% 85%,#9fdedc 0%,transparent 60%),linear-gradient(145deg,#c4d7f3,#89aede)' },
   ...Object.values(THEME_BACKGROUNDS),
 ]
 
@@ -56,7 +58,7 @@ export const DEFAULT_SETTINGS: Settings = {
     bingEnabled: false,
     wallpapers: PRESET_WALLPAPERS,
     folders: [],
-    selectedIds: ['mist'],
+    selectedIds: [MIST_BACKGROUND.id],
     selectedFolderIds: [],
     fit: 'cover',
     rotate: 'off',

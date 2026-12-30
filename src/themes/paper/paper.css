@@ -235,6 +235,12 @@
   background-color: var(--bnt-paper-sheet);
   box-shadow: var(--bnt-shadow-float);
 }
+/* 松手后摆正、落回纸面 */
+:root[data-theme='paper'] .is-dropping .bnt-card.is-overlay {
+  transform: none;
+  background-color: var(--bnt-card-bg);
+  box-shadow: var(--bnt-shadow-card);
+}
 
 :root[data-theme='paper'] .bnt-folder-block {
   padding: 9px;
