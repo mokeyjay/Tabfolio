@@ -132,3 +132,7 @@ npm run dev
 ## 许可
 
 [MIT](LICENSE)
+
+## 鸣谢
+
+[LinuxDO](https://linux.do/)

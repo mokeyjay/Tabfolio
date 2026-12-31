@@ -139,3 +139,7 @@ Then open http://localhost:5173/newtab.html . A regular web page has no `chrome.
 ## License
 
 [MIT](LICENSE)
+
+## Thanks
+
+[LinuxDO](https://linux.do/)
